@@ -1,0 +1,25 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: user-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/indchat_db}
+    username: ${POSTGRES_USER:indchat_user}
+    password: ${POSTGRES_PASSWORD:indchat_password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+  redis:
+    host: ${SPRING_REDIS_HOST:localhost}
+    port: 6379
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always

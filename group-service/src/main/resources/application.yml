@@ -1,0 +1,13 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: group-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/indchat_db}
+    username: ${POSTGRES_USER:indchat_user}
+    password: ${POSTGRES_PASSWORD:indchat_password}
+  jpa:
+    hibernate:
+      ddl-auto: update

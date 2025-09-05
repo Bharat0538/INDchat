@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: message-service
+
+  data:
+    cassandra:
+      keyspace-name: indchat_messages
+      contact-points: ${CASSANDRA_HOSTS:cassandra1.indchat.com,cassandra2.indchat.com}
+      port: 9042
+      local-datacenter: ${CASSANDRA_DATACENTER:datacenter1}
+
+  redis:
+    host: ${REDIS_HOST:redis.indchat.com}
+    port: 6379
+    password: ${REDIS_PASSWORD}
+    ssl: true
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKERS:kafka1.indchat.com:9092,kafka2.indchat.com:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: message-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+
+server:
+  port: 8082
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+logging:
+  level:
+    com.indchat: INFO
+    org.springframework.messaging: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: /logs/message-service.log
+
+jwt:
+  secret: ${JWT_SECRET}
