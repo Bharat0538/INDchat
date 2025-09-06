@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.annotation.PostConstruct;
 import java.io.InputStream;
 import java.util.UUID;
 import java.util.Objects;
@@ -16,14 +17,14 @@ public class MediaService {
 
     private final MinioClient minioClient;
 
-    @Value("${minio.bucket-name:indchat-media}")
+    @Value("${minio.bucket.name:indchat-media}")
     private String bucketName;
 
     public MediaService(MinioClient minioClient) {
         this.minioClient = minioClient;
-        initializeBucket();
     }
 
+    @PostConstruct
     private void initializeBucket() {
         try {
             boolean bucketExists = minioClient.bucketExists(

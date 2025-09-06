@@ -367,3 +367,17 @@ After deploying updates, verify:
 This functional overview and testing guide provides a comprehensive approach to verifying the INDChat platform's capabilities. Following these testing procedures ensures a robust, reliable, and performant messaging experience for users.
 
 For additional technical details, refer to the API documentation and service specifications in the `/docs` directory.
+
+
+
+
+# Check each service individually
+docker-compose logs auth-service
+docker-compose logs media-service  
+docker-compose logs presence-service
+docker-compose logs notification-service
+docker-compose logs api-gateway
+docker-compose logs message-service
+docker-compose logs group-service
+docker-compose logs user-service
+

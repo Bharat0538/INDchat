@@ -1,0 +1,558 @@
+{
+  "info": {
+    "name": "Chat App API - Direct Service Access",
+    "_postman_id": "12345678-abcd-efgh-ijkl-1234567890ab",
+    "description": "Postman collection for Chat Application APIs - Direct service access bypassing API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "🔐 Auth Service (Port 8081)",
+      "description": "Authentication service endpoints - Direct access",
+      "item": [
+        {
+          "name": "Send OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"+919876543210\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/auth/send-otp",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "v1", "auth", "send-otp"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.otp) {",
+                  "        pm.collectionVariables.set('otp_code', response.otp);",
+                  "        console.log('OTP received:', response.otp);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"+919876543210\",\n  \"name\": \"Test User\",\n  \"otp\": \"{{otp_code}}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/auth/register",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "v1", "auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.token) {",
+                  "        pm.collectionVariables.set('jwt_token', response.token);",
+                  "        console.log('JWT token saved:', response.token);",
+                  "    }",
+                  "    if (response.userId) {",
+                  "        pm.collectionVariables.set('current_user_id', response.userId);",
+                  "        console.log('User ID saved:', response.userId);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"+919876543210\",\n  \"otp\": \"{{otp_code}}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/auth/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "v1", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.token) {",
+                  "        pm.collectionVariables.set('jwt_token', response.token);",
+                  "        console.log('JWT token saved:', response.token);",
+                  "    }",
+                  "    if (response.userId) {",
+                  "        pm.collectionVariables.set('current_user_id', response.userId);",
+                  "        console.log('User ID saved:', response.userId);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/v1/auth/me",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "v1", "auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 User Service (Port 8082)",
+      "description": "User management endpoints - Note: This service may not have REST controllers implemented yet",
+      "item": [
+        {
+          "name": "Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/v1/users/profile",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "v1", "users", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated User Name\",\n  \"avatarUrl\": \"https://example.com/avatar.jpg\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/v1/users/profile",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "v1", "users", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Search Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/v1/users/search?query={{search_query}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "v1", "users", "search"],
+              "query": [{ "key": "query", "value": "{{search_query}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💬 Message Service (Port 8083)",
+      "description": "Message service endpoints - Primarily WebSocket based",
+      "item": [
+        {
+          "name": "WebSocket Connection Endpoint",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8083/ws-chat",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["ws-chat"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This service uses WebSocket for real-time messaging",
+                  "// Connect to: ws://localhost:8083/ws-chat",
+                  "// Use STOMP protocol for messaging"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["actuator", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 Group Service (Port 8084)",
+      "description": "Group management endpoints - Direct access",
+      "item": [
+        {
+          "name": "Create Group",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-User-Id", "value": "{{current_user_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Group\",\n  \"description\": \"A test group for our chat application\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8084/api/v1/groups",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8084",
+              "path": ["api", "v1", "groups"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.id) {",
+                  "        pm.collectionVariables.set('group_id', response.id);",
+                  "        console.log('Group ID saved:', response.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My Groups",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "X-User-Id", "value": "{{current_user_id}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8084/api/v1/groups/my-groups",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8084",
+              "path": ["api", "v1", "groups", "my-groups"]
+            }
+          }
+        },
+        {
+          "name": "Add Member to Group",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "X-User-Id", "value": "{{current_user_id}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8084/api/v1/groups/{{group_id}}/members/{{target_user_id}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8084",
+              "path": ["api", "v1", "groups", "{{group_id}}", "members", "{{target_user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Remove Member from Group",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "X-User-Id", "value": "{{current_user_id}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8084/api/v1/groups/{{group_id}}/members/{{target_user_id}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8084",
+              "path": ["api", "v1", "groups", "{{group_id}}", "members", "{{target_user_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📁 Media Service (Port 8085)",
+      "description": "Media upload and download endpoints - Direct access",
+      "item": [
+        {
+          "name": "Upload File",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "X-User-Id", "value": "{{current_user_id}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": {
+              "raw": "http://localhost:8085/api/v1/media/upload",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8085",
+              "path": ["api", "v1", "media", "upload"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.fileName) {",
+                  "        pm.collectionVariables.set('file_name', response.fileName);",
+                  "        console.log('File name saved:', response.fileName);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download File",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8085/api/v1/media/download/{{file_name}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8085",
+              "path": ["api", "v1", "media", "download", "{{file_name}}"]
+            }
+          }
+        },
+        {
+          "name": "Get File URL (Presigned)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8085/api/v1/media/url/{{file_name}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8085",
+              "path": ["api", "v1", "media", "url", "{{file_name}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🟢 Presence Service (Port 8086)",
+      "description": "User presence and status endpoints - Direct access",
+      "item": [
+        {
+          "name": "Set User Online",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8086/api/v1/presence/online/{{current_user_id}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["api", "v1", "presence", "online", "{{current_user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Set User Offline",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8086/api/v1/presence/offline/{{current_user_id}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["api", "v1", "presence", "offline", "{{current_user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get User Presence Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8086/api/v1/presence/status/{{target_user_id}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8086",
+              "path": ["api", "v1", "presence", "status", "{{target_user_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notification Service (Port 8087)",
+      "description": "Notification endpoints - Note: May not have REST controllers implemented yet",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8087/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8087",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "Get Notifications (Potential Endpoint)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt_token}}" }],
+            "url": {
+              "raw": "http://localhost:8087/api/v1/notifications",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8087",
+              "path": ["api", "v1", "notifications"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string",
+      "description": "JWT authentication token"
+    },
+    {
+      "key": "current_user_id",
+      "value": "",
+      "type": "string",
+      "description": "Current authenticated user ID"
+    },
+    {
+      "key": "target_user_id",
+      "value": "",
+      "type": "string",
+      "description": "Target user ID for operations"
+    },
+    {
+      "key": "otp_code",
+      "value": "",
+      "type": "string",
+      "description": "OTP code received via SMS"
+    },
+    {
+      "key": "search_query",
+      "value": "Test",
+      "type": "string",
+      "description": "Search query for user search"
+    },
+    {
+      "key": "group_id",
+      "value": "",
+      "type": "string",
+      "description": "Group ID for group operations"
+    },
+    {
+      "key": "file_name",
+      "value": "",
+      "type": "string",
+      "description": "File name for media operations"
+    }
+  ]
+}

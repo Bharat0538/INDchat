@@ -36,7 +36,6 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <mainClass>com.indchat.gateway.ApiGatewayApplication</mainClass>
-                    <layout>JAR</layout>
                 </configuration>
                 <executions>
                     <execution>

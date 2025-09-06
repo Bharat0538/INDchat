@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # Infrastructure
   cassandra:
@@ -35,6 +33,26 @@ services:
       timeout: 3s
       retries: 5
 
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: indchat_db
+      POSTGRES_USER: indchat_user
+      POSTGRES_PASSWORD: indchat_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - indchat-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U indchat_user -d indchat_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
   minio:
     image: minio/minio:latest
     restart: unless-stopped
@@ -66,6 +84,9 @@ services:
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
       - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
       - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=true
+      - KAFKA_CFG_PROCESS_ROLES=broker
+      - KAFKA_CFG_NODE_ID=1
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT
     depends_on:
       - zookeeper
     networks:
@@ -108,12 +129,14 @@ services:
       - "8081:8081"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_DATASOURCE_URL: jdbc:h2:mem:authdb;DB_CLOSE_DELAY=-1
-      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.h2.Driver
-      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.H2Dialect
-      SPRING_H2_CONSOLE_ENABLED: "true"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/indchat_db
+      POSTGRES_USER: indchat_user
+      POSTGRES_PASSWORD: indchat_password
       SPRING_REDIS_HOST: redis
+      JWT_SECRET: "your-super-secret-jwt-key-for-indchat-application-2024"
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
     networks:
@@ -189,6 +212,7 @@ services:
       MINIO_ENDPOINT: http://minio:9000
       MINIO_ACCESS_KEY: indchat
       MINIO_SECRET_KEY: indchat123
+      MINIO_BUCKET_NAME: indchat-media
     depends_on:
       minio:
         condition: service_healthy
@@ -235,6 +259,7 @@ volumes:
   redis_data:
   minio_data:
   zookeeper_data:
+  postgres_data:
 
 networks:
   indchat-network:

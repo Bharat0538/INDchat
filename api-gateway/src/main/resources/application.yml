@@ -7,32 +7,90 @@ spring:
   cloud:
     gateway:
       routes:
-        - id: auth-service
+        # Auth service routes (with and without /api/v1 prefix)
+        - id: auth-service-v1
           uri: http://auth-service:8081
           predicates:
             - Path=/api/v1/auth/**
-        - id: user-service
+        - id: auth-service-direct
+          uri: http://auth-service:8081
+          predicates:
+            - Path=/auth/**
+          filters:
+            - RewritePath=/auth/(?<segment>.*), /api/v1/auth/${segment}
+
+        # User service routes
+        - id: user-service-v1
           uri: http://user-service:8082
           predicates:
             - Path=/api/v1/users/**
-        - id: message-service
+        - id: user-service-direct
+          uri: http://user-service:8082
+          predicates:
+            - Path=/users/**
+          filters:
+            - RewritePath=/users/(?<segment>.*), /api/v1/users/${segment}
+
+        # Message service routes
+        - id: message-service-v1
           uri: http://message-service:8083
           predicates:
             - Path=/api/v1/messages/**
+        - id: message-service-direct
+          uri: http://message-service:8083
+          predicates:
+            - Path=/messages/**
+          filters:
+            - RewritePath=/messages/(?<segment>.*), /api/v1/messages/${segment}
+        - id: message-service-ws
+          uri: http://message-service:8083
+          predicates:
             - Path=/ws-chat/**
-        - id: group-service
+
+        # Group service routes
+        - id: group-service-v1
           uri: http://group-service:8084
           predicates:
             - Path=/api/v1/groups/**
-        - id: media-service
+        - id: group-service-direct
+          uri: http://group-service:8084
+          predicates:
+            - Path=/groups/**
+          filters:
+            - RewritePath=/groups/(?<segment>.*), /api/v1/groups/${segment}
+
+        # Media service routes
+        - id: media-service-v1
           uri: http://media-service:8085
           predicates:
             - Path=/api/v1/media/**
-        - id: presence-service
+        - id: media-service-direct
+          uri: http://media-service:8085
+          predicates:
+            - Path=/media/**
+          filters:
+            - RewritePath=/media/(?<segment>.*), /api/v1/media/${segment}
+
+        # Presence service routes
+        - id: presence-service-v1
           uri: http://presence-service:8086
           predicates:
             - Path=/api/v1/presence/**
-        - id: notification-service
+        - id: presence-service-direct
+          uri: http://presence-service:8086
+          predicates:
+            - Path=/presence/**
+          filters:
+            - RewritePath=/presence/(?<segment>.*), /api/v1/presence/${segment}
+
+        # Notification service routes
+        - id: notification-service-v1
           uri: http://notification-service:8087
           predicates:
             - Path=/api/v1/notifications/**
+        - id: notification-service-direct
+          uri: http://notification-service:8087
+          predicates:
+            - Path=/notifications/**
+          filters:
+            - RewritePath=/notifications/(?<segment>.*), /api/v1/notifications/${segment}

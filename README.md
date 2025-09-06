@@ -181,3 +181,20 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - Redis for caching and real-time presence information
 - MinIO for S3-compatible object storage
 - Apache Kafka for event streaming
+
+
+##test data
+
+# Through API Gateway
+curl -X POST http://localhost:8080/auth/send-otp \
+-H "Content-Type: application/json" \
+-d '{"phoneNumber": "+919876543210"}'
+
+curl -X POST http://localhost:8080/auth/register \
+-H "Content-Type: application/json" \
+-d '{
+"phoneNumber": "+919876543210",
+"name": "Test User",
+"otp": "123456"
+}'
+

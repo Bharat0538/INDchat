@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>INDChat Service Health Check</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1, h2 {
+            color: #333;
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .failure {
+            color: red;
+            font-weight: bold;
+        }
+        .loading {
+            color: orange;
+            font-weight: bold;
+        }
+        .warning {
+            color: #ff8c00;
+            font-weight: bold;
+        }
+        #summary {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .note {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 10px;
+            margin: 20px 0;
+        }
+        .endpoint-details {
+            font-size: 0.9em;
+            color: #666;
+            max-width: 250px;
+            word-break: break-word;
+        }
+        .response-output {
+            max-height: 100px;
+            overflow-y: auto;
+            background-color: #f8f8f8;
+            padding: 10px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        .tabs {
+            display: flex;
+            margin-top: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            background-color: #f1f1f1;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+        }
+        .tab.active {
+            background-color: #fff;
+            border-bottom: 1px solid #fff;
+            margin-bottom: -1px;
+            position: relative;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ddd;
+            margin-top: -1px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>INDChat Service Health Check</h1>
+
+    <div class="note">
+        <p><strong>Note:</strong> This tool checks the actuator health endpoints for each service.</p>
+        <p>These endpoints should be available even if the specific API endpoints don't exist.</p>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="openTab(event, 'directTab')">Direct Health Checks</div>
+        <div class="tab" onclick="openTab(event, 'gatewayTab')">API Gateway Checks</div>
+    </div>
+
+    <div id="directTab" class="tab-content active">
+        <h2>Direct Service Health Verification</h2>
+        <p>Testing actuator health endpoints for each service</p>
+
+        <table id="serviceTable">
+            <tr>
+                <th>Service</th>
+                <th>Docker Port</th>
+                <th>Health Endpoint</th>
+                <th>Status</th>
+                <th>Response</th>
+            </tr>
+            <tr>
+                <td>API Gateway</td>
+                <td>8080</td>
+                <td class="endpoint-details">http://localhost:8080/actuator/health</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Auth Service</td>
+                <td>8081</td>
+                <td class="endpoint-details">http://localhost:8081/actuator/health</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>User Service</td>
+                <td>8082</td>
+                <td class="endpoint-details">http://localhost:8082/actuator/health</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Message Service</td>
+                <td>8083</td>
+                <td class="endpoint-details">http://localhost:8083/actuator/health</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Group Service</td>
+                <td>8084</td>
+                <td class="endpoint-details">http://localhost:8084/actuator/health</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Media Service</td>
+                <td>8085</td>
+                <td class="endpoint-details">http://localhost:8085/actuator/health</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Presence Service</td>
+                <td>8086</td>
+                <td class="endpoint-details">http://localhost:8086/actuator/health</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Notification Service</td>
+                <td>8087</td>
+                <td class="endpoint-details">http://localhost:8087/actuator/health</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+        </table>
+
+        <div id="directSummary" class="summary">
+            <p>Summary: <span id="directUpCount">0</span> services UP, <span id="directDownCount">0</span> services DOWN</p>
+        </div>
+    </div>
+
+    <div id="gatewayTab" class="tab-content">
+        <h2>Default API Routes Check</h2>
+        <p>Testing basic route accessibility through API Gateway</p>
+
+        <table id="gatewayTable">
+            <tr>
+                <th>Service</th>
+                <th>Check Type</th>
+                <th>Gateway Endpoint</th>
+                <th>Status</th>
+                <th>Response</th>
+            </tr>
+            <tr>
+                <td>API Gateway Root</td>
+                <td>Root access</td>
+                <td class="endpoint-details">http://localhost:8080/</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>API Gateway Actuator</td>
+                <td>Actuator access</td>
+                <td class="endpoint-details">http://localhost:8080/actuator</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Auth API</td>
+                <td>Basic route</td>
+                <td class="endpoint-details">http://localhost:8080/api/v1/auth</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>User API</td>
+                <td>Basic route</td>
+                <td class="endpoint-details">http://localhost:8080/api/v1/users</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Message API</td>
+                <td>Basic route</td>
+                <td class="endpoint-details">http://localhost:8080/api/v1/messages</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Group API</td>
+                <td>Basic route</td>
+                <td class="endpoint-details">http://localhost:8080/api/v1/groups</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Media API</td>
+                <td>Basic route</td>
+                <td class="endpoint-details">http://localhost:8080/api/v1/media</td>
+                <td class="loading">Checking...</td>
+                <td></td>
+            </tr>
+        </table>
+
+        <div id="gatewaySummary" class="summary">
+            <p>Summary: <span id="gatewayUpCount">0</span> routes accessible, <span id="gatewayDownCount">0</span> routes inaccessible</p>
+        </div>
+    </div>
+
+    <div id="responseDetails" style="margin-top: 30px; display: none;">
+        <h3>Detailed Response</h3>
+        <div id="responseOutput" class="response-output"></div>
+    </div>
+
+    <button id="checkDocker" style="margin-top: 30px;">Check Docker Container Status</button>
+    <div id="dockerResults" style="margin-top: 20px;"></div>
+
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].className = tabcontent[i].className.replace(" active", "");
+            }
+            tablinks = document.getElementsByClassName("tab");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).className += " active";
+            evt.currentTarget.className += " active";
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Direct service health endpoints
+            const directServices = [
+                {name: "API Gateway", port: 8080, url: "http://localhost:8080/actuator/health"},
+                {name: "Auth Service", port: 8081, url: "http://localhost:8081/actuator/health"},
+                {name: "User Service", port: 8082, url: "http://localhost:8082/actuator/health"},
+                {name: "Message Service", port: 8083, url: "http://localhost:8083/actuator/health"},
+                {name: "Group Service", port: 8084, url: "http://localhost:8084/actuator/health"},
+                {name: "Media Service", port: 8085, url: "http://localhost:8085/actuator/health"},
+                {name: "Presence Service", port: 8086, url: "http://localhost:8086/actuator/health"},
+                {name: "Notification Service", port: 8087, url: "http://localhost:8087/actuator/health"}
+            ];
+
+            // Gateway routes to check
+            const gatewayEndpoints = [
+                {name: "API Gateway Root", type: "Root access", url: "http://localhost:8080/"},
+                {name: "API Gateway Actuator", type: "Actuator access", url: "http://localhost:8080/actuator"},
+                {name: "Auth API", type: "Basic route", url: "http://localhost:8080/api/v1/auth"},
+                {name: "User API", type: "Basic route", url: "http://localhost:8080/api/v1/users"},
+                {name: "Message API", type: "Basic route", url: "http://localhost:8080/api/v1/messages"},
+                {name: "Group API", type: "Basic route", url: "http://localhost:8080/api/v1/groups"},
+                {name: "Media API", type: "Basic route", url: "http://localhost:8080/api/v1/media"}
+            ];
+
+            let directUpCount = 0;
+            let directDownCount = 0;
+            let gatewayUpCount = 0;
+            let gatewayDownCount = 0;
+
+            // Test direct service health endpoints
+            directServices.forEach((service, index) => {
+                checkDirectEndpoint(service, index);
+            });
+
+            // Test gateway routes
+            gatewayEndpoints.forEach((endpoint, index) => {
+                checkGatewayEndpoint(endpoint, index);
+            });
+
+            function checkDirectEndpoint(service, index) {
+                fetch(service.url, {
+                    method: 'GET',
+                    mode: 'no-cors',
+                    cache: 'no-cache',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    timeout: 5000
+                })
+                .then(response => {
+                    updateDirectTableRow(index, true, "Service health endpoint responding", response);
+                    directUpCount++;
+                    updateDirectSummary();
+
+                    // Try to get response body
+                    return response.text().catch(() => null);
+                })
+                .then(body => {
+                    if (body) {
+                        const responseCell = document.getElementById('serviceTable').rows[index + 1].cells[4];
+                        responseCell.innerHTML += '<br><button onclick="showResponseDetails(\'' + escapeHTML(body) + '\')">View Details</button>';
+                    }
+                })
+                .catch(error => {
+                    updateDirectTableRow(index, false, "Service health endpoint not responding: " + error.message);
+                    directDownCount++;
+                    updateDirectSummary();
+                });
+            }
+
+            function checkGatewayEndpoint(endpoint, index) {
+                fetch(endpoint.url, {
+                    method: 'GET',
+                    mode: 'no-cors',
+                    cache: 'no-cache',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    timeout: 5000
+                })
+                .then(response => {
+                    updateGatewayTableRow(index, true, "Route accessible", response);
+                    gatewayUpCount++;
+                    updateGatewaySummary();
+
+                    // Try to get response body
+                    return response.text().catch(() => null);
+                })
+                .then(body => {
+                    if (body) {
+                        const responseCell = document.getElementById('gatewayTable').rows[index + 1].cells[4];
+                        responseCell.innerHTML += '<br><button onclick="showResponseDetails(\'' + escapeHTML(body) + '\')">View Details</button>';
+                    }
+                })
+                .catch(error => {
+                    updateGatewayTableRow(index, false, "Route inaccessible: " + error.message);
+                    gatewayDownCount++;
+                    updateGatewaySummary();
+                });
+            }
+
+            function updateDirectTableRow(index, isSuccess, message, response) {
+                const table = document.getElementById('serviceTable');
+                const row = table.rows[index + 1]; // +1 for header row
+
+                const statusCell = row.cells[3];
+                const responseCell = row.cells[4];
+
+                if (isSuccess) {
+                    statusCell.className = 'success';
+                    statusCell.textContent = 'UP ✅';
+
+                    if (response) {
+                        const statusCode = response.status;
+                        responseCell.textContent = `Success (${statusCode})`;
+
+                        if (statusCode >= 200 && statusCode < 300) {
+                            responseCell.className = 'success';
+                        } else if (statusCode >= 400 && statusCode < 500) {
+                            responseCell.className = 'warning';
+                            responseCell.textContent += ' - Client Error';
+                        } else if (statusCode >= 500) {
+                            responseCell.className = 'failure';
+                            responseCell.textContent += ' - Server Error';
+                        }
+                    } else {
+                        responseCell.textContent = message;
+                    }
+                } else {
+                    statusCell.className = 'failure';
+                    statusCell.textContent = 'DOWN ❌';
+                    responseCell.className = 'failure';
+                    responseCell.textContent = message;
+                }
+            }
+
+            function updateGatewayTableRow(index, isSuccess, message, response) {
+                const table = document.getElementById('gatewayTable');
+                const row = table.rows[index + 1]; // +1 for header row
+
+                const statusCell = row.cells[3];
+                const responseCell = row.cells[4];
+
+                if (isSuccess) {
+                    statusCell.className = 'success';
+                    statusCell.textContent = 'ACCESSIBLE ✅';
+
+                    if (response) {
+                        const statusCode = response.status;
+                        responseCell.textContent = `Success (${statusCode})`;
+
+                        if (statusCode >= 200 && statusCode < 300) {
+                            responseCell.className = 'success';
+                        } else if (statusCode >= 400 && statusCode < 500) {
+                            responseCell.className = 'warning';
+                            responseCell.textContent += ' - Client Error';
+                        } else if (statusCode >= 500) {
+                            responseCell.className = 'failure';
+                            responseCell.textContent += ' - Server Error';
+                        }
+                    } else {
+                        responseCell.textContent = message;
+                    }
+                } else {
+                    statusCell.className = 'failure';
+                    statusCell.textContent = 'INACCESSIBLE ❌';
+                    responseCell.className = 'failure';
+                    responseCell.textContent = message;
+                }
+            }
+
+            function updateDirectSummary() {
+                document.getElementById('directUpCount').textContent = directUpCount;
+                document.getElementById('directDownCount').textContent = directDownCount;
+            }
+
+            function updateGatewaySummary() {
+                document.getElementById('gatewayUpCount').textContent = gatewayUpCount;
+                document.getElementById('gatewayDownCount').textContent = gatewayDownCount;
+            }
+
+            window.showResponseDetails = function(content) {
+                document.getElementById('responseDetails').style.display = 'block';
+                document.getElementById('responseOutput').textContent = content;
+            };
+
+            function escapeHTML(str) {
+                return str.replace(/&/g, '&amp;')
+                         .replace(/</g, '&lt;')
+                         .replace(/>/g, '&gt;')
+                         .replace(/"/g, '&quot;')
+                         .replace(/'/g, '&#039;');
+            }
+
+            // Docker container check
+            document.getElementById('checkDocker').addEventListener('click', function() {
+                const dockerResults = document.getElementById('dockerResults');
+                dockerResults.innerHTML = '<h3>Docker Container Status Check</h3>' +
+                    '<p>To check if your Docker containers are running properly, run this command in your terminal:</p>' +
+                    '<pre style="background-color: #f5f5f5; padding: 10px; border-radius: 5px;">docker ps | grep indchat</pre>' +
+                    '<p>This will show you all running containers for the INDChat application.</p>' +
+                    '<p>If the containers aren\'t running or responding, you may need to restart them:</p>' +
+                    '<pre style="background-color: #f5f5f5; padding: 10px; border-radius: 5px;">docker-compose down\ndocker-compose up -d</pre>';
+            });
+        });
+    </script>
+</body>
+</html>

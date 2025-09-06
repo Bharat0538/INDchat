@@ -4,6 +4,7 @@ import com.indchat.auth.dto.AuthResponse;
 import com.indchat.auth.dto.LoginRequest;
 import com.indchat.auth.dto.RegisterRequest;
 import com.indchat.auth.dto.SendOtpRequest;
+import com.indchat.auth.dto.SendOtpResponse;
 import com.indchat.auth.dto.UserProfileResponse;
 import com.indchat.auth.service.AuthService;
 import com.indchat.auth.service.UserService;
@@ -25,9 +26,13 @@ public class AuthController {
     }
 
     @PostMapping("/send-otp")
-    public ResponseEntity<Void> sendOtp(@RequestBody @Valid SendOtpRequest request) {
-        authService.sendOtp(request.phoneNumber());
-        return ResponseEntity.ok().build();
+    public ResponseEntity<SendOtpResponse> sendOtp(@RequestBody @Valid SendOtpRequest request) {
+        String otp = authService.sendOtp(request.phoneNumber());
+        SendOtpResponse response = new SendOtpResponse(
+            "OTP sent successfully",
+            otp  // Including OTP in response for testing purposes
+        );
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/register")

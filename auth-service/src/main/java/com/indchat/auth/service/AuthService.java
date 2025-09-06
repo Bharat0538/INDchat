@@ -25,10 +25,11 @@ public class AuthService {
         this.otpService = otpService;
     }
 
-    public void sendOtp(String phoneNumber) {
+    public String sendOtp(String phoneNumber) {
         String otp = otpService.generateOtp(phoneNumber);
         // In production, integrate with SMS service like Twilio
         System.out.println("OTP for " + phoneNumber + ": " + otp);
+        return otp;  // Return OTP for testing purposes
     }
 
     public AuthResponse register(RegisterRequest request) {
