@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Tester</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@6.1.2/bundles/stomp.umd.min.js"></script>
+</head>
+<body>
+    <h1>MessageWebSocketController Tester</h1>
+    <div id="status">Disconnected</div>
+    <br>
+
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()">Disconnect</button>
+    <br><br>
+
+    <h3>Send Message</h3>
+    <input type="text" id="chatId" placeholder="Chat ID" value="123e4567-e89b-12d3-a456-426614174000">
+    <input type="text" id="senderId" placeholder="Sender ID" value="456e7890-e89b-12d3-a456-426614174001">
+    <input type="text" id="content" placeholder="Message content" value="Hello from browser!">
+    <button onclick="sendMessage()">Send Message</button>
+    <br><br>
+
+    <h3>Send Typing Indicator</h3>
+    <button onclick="sendTyping(true)">Start Typing</button>
+    <button onclick="sendTyping(false)">Stop Typing</button>
+    <br><br>
+
+    <h3>Mark as Read</h3>
+    <input type="text" id="messageIds" placeholder="Message IDs (comma separated)" value="msg1,msg2">
+    <button onclick="markAsRead()">Mark as Read</button>
+    <br><br>
+
+    <h3>Messages</h3>
+    <div id="messages" style="height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px;"></div>
+
+    <script>
+        let stompClient = null;
+        const chatId = "123e4567-e89b-12d3-a456-426614174000";
+        const userId = "456e7890-e89b-12d3-a456-426614174001";
+
+        function connect() {
+            const socket = new SockJS('http://localhost:8083/ws-chat');
+            stompClient = new StompJs.Client({
+                webSocketFactory: () => socket,
+                onConnect: (frame) => {
+                    document.getElementById('status').textContent = 'Connected';
+                    console.log('Connected: ' + frame);
+                    showMessage('✅ Connected to WebSocket!');
+
+                    // Subscribe to chat messages
+                    stompClient.subscribe('/topic/chat/' + chatId, (message) => {
+                        showMessage('📩 Received Message: ' + message.body);
+                    });
+
+                    // Subscribe to typing indicators
+                    stompClient.subscribe('/topic/chat/' + chatId + '/typing', (message) => {
+                        showMessage('⌨️ Typing Indicator: ' + message.body);
+                    });
+
+                    // Subscribe to read receipts
+                    stompClient.subscribe('/user/' + userId + '/queue/read-receipt', (message) => {
+                        showMessage('✓ Read Receipt: ' + message.body);
+                    });
+                },
+                onStompError: (frame) => {
+                    console.error('Broker reported error: ' + frame.headers['message']);
+                    console.error('Additional details: ' + frame.body);
+                    showMessage('❌ STOMP Error: ' + frame.headers['message']);
+                },
+                onWebSocketError: (error) => {
+                    console.error('WebSocket Error: ', error);
+                    showMessage('❌ WebSocket Error: ' + error);
+                },
+                onDisconnect: () => {
+                    document.getElementById('status').textContent = 'Disconnected';
+                    showMessage('❌ Disconnected from WebSocket');
+                }
+            });
+
+            stompClient.activate();
+        }
+
+        function disconnect() {
+            if (stompClient !== null) {
+                stompClient.deactivate();
+                document.getElementById('status').textContent = 'Disconnected';
+                showMessage('🔌 Disconnected manually');
+            }
+        }
+
+        function sendMessage() {
+            if (stompClient && stompClient.connected) {
+                const message = {
+                    chatId: document.getElementById('chatId').value,
+                    senderId: document.getElementById('senderId').value,
+                    content: document.getElementById('content').value,
+                    messageType: 'TEXT'
+                };
+
+                stompClient.publish({
+                    destination: '/app/chat.sendMessage',
+                    body: JSON.stringify(message)
+                });
+
+                showMessage('📤 Sent: ' + JSON.stringify(message));
+            } else {
+                showMessage('❌ Not connected to WebSocket');
+            }
+        }
+
+        function sendTyping(isTyping) {
+            if (stompClient && stompClient.connected) {
+                const typing = {
+                    userId: document.getElementById('senderId').value,
+                    chatId: document.getElementById('chatId').value,
+                    isTyping: isTyping
+                };
+
+                stompClient.publish({
+                    destination: '/app/chat.typing',
+                    body: JSON.stringify(typing)
+                });
+
+                showMessage('⌨️ Typing: ' + JSON.stringify(typing));
+            } else {
+                showMessage('❌ Not connected to WebSocket');
+            }
+        }
+
+        function markAsRead() {
+            if (stompClient && stompClient.connected) {
+                const messageIds = document.getElementById('messageIds').value.split(',');
+                const request = {
+                    chatId: document.getElementById('chatId').value,
+                    messageIds: messageIds
+                };
+
+                stompClient.publish({
+                    destination: '/app/chat.markAsRead',
+                    body: JSON.stringify(request)
+                });
+
+                showMessage('✓ Mark as Read: ' + JSON.stringify(request));
+            } else {
+                showMessage('❌ Not connected to WebSocket');
+            }
+        }
+
+        function showMessage(message) {
+            const messages = document.getElementById('messages');
+            const messageElement = document.createElement('div');
+            messageElement.innerHTML = '<strong>' + new Date().toLocaleTimeString() + '</strong>: ' + message;
+            messages.appendChild(messageElement);
+            messages.scrollTop = messages.scrollHeight;
+        }
+    </script>
+</body>
+</html>
+

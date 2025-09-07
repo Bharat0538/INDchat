@@ -38,8 +38,22 @@ public class JwtUtil {
             .getBody();
     }
 
+    public boolean isTokenValid(String token) {
+        try {
+            validateToken(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     public UUID getUserIdFromToken(String token) {
         Claims claims = validateToken(token);
         return UUID.fromString(claims.getSubject());
+    }
+
+    public String getPhoneNumberFromToken(String token) {
+        Claims claims = validateToken(token);
+        return claims.get("phoneNumber", String.class);
     }
 }

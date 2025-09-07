@@ -1,0 +1,43 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: message-service
+  data:
+    cassandra:
+      keyspace-name: indchat_messages
+      contact-points: ${SPRING_DATA_CASSANDRA_CONTACT_POINTS:cassandra}
+      port: ${SPRING_DATA_CASSANDRA_PORT:9042}
+      local-datacenter: ${SPRING_DATA_CASSANDRA_LOCAL_DATACENTER:datacenter1}
+      schema-action: create_if_not_exists
+      request:
+        timeout: 30s
+      connection:
+        connect-timeout: 30s
+        init-query-timeout: 30s
+      # Explicitly disable localhost fallback
+      session-name: message-service-session
+
+  redis:
+    host: ${SPRING_REDIS_HOST:redis}
+    port: 6379
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: message-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+
+jwt:
+  secret: ${JWT_SECRET:your-super-secret-jwt-key-for-indchat-application-2024}
+
+logging:
+  level:
+    com.datastax.oss.driver: DEBUG
+    com.indchat.message: DEBUG

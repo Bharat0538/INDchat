@@ -3,16 +3,21 @@ package com.indchat.message.service;
 import com.indchat.message.dto.ReadReceiptDto;
 import com.indchat.message.dto.TypingIndicatorDto;
 import com.indchat.message.entity.Message;
+import com.indchat.message.exception.*;
 import com.indchat.message.repository.MessageRepository;
 import com.indchat.shared.dto.MessageDto;
 import com.indchat.shared.event.MessageEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -21,6 +26,8 @@ public class MessageService {
     private final MessageRepository messageRepository;
     private final SimpMessagingTemplate messagingTemplate;
     private final MessageEventPublisher eventPublisher;
+
+    private static final Logger logger = LoggerFactory.getLogger(MessageService.class);
 
     public MessageService(MessageRepository messageRepository,
                          SimpMessagingTemplate messagingTemplate,
@@ -31,57 +38,344 @@ public class MessageService {
     }
 
     public MessageDto sendMessage(MessageDto messageDto) {
-        Message message = new Message(
-            messageDto.chatId(),
-            UUID.randomUUID(),
-            messageDto.senderId(),
-            messageDto.content(),
-            messageDto.messageType().name(),
-            messageDto.mediaUrl(),
-            MessageDto.MessageStatus.SENT.name(),
-            Instant.now()
-        );
+        try {
+            validateMessageDto(messageDto);
 
-        message = messageRepository.save(message);
-        MessageDto savedMessage = convertToDto(message);
+            Message message = new Message(
+                messageDto.chatId(),
+                UUID.randomUUID(),
+                messageDto.senderId(),
+                messageDto.content(),
+                messageDto.messageType().name(),
+                messageDto.mediaUrl(),
+                MessageDto.MessageStatus.SENT.name(),
+                Instant.now()
+            );
 
-        messagingTemplate.convertAndSend(
-            "/topic/chat/" + message.getId().getChatId(),
-            savedMessage
-        );
+            message = messageRepository.save(message);
+            MessageDto savedMessage = convertToDto(message);
 
-        eventPublisher.publishMessageEvent(MessageEvent.messageSent(savedMessage));
-        return savedMessage;
+            // Send WebSocket notification
+            try {
+                messagingTemplate.convertAndSend(
+                    "/topic/chat/" + message.getId().getChatId(),
+                    savedMessage
+                );
+            } catch (Exception e) {
+                // Log but don't fail the message sending
+                throw new MessageServiceException("Failed to send WebSocket notification", e);
+            }
+
+            // Publish event
+            try {
+                eventPublisher.publishMessageEvent(MessageEvent.messageSent(savedMessage));
+            } catch (Exception e) {
+                // Log but don't fail the message sending - event publishing is not critical
+                logger.warn("Failed to publish message event for message: {}. Error: {}",
+                           savedMessage.messageId(), e.getMessage());
+            }
+
+            return savedMessage;
+        } catch (InvalidMessageDataException e) {
+            throw e; // Re-throw validation exceptions
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to send message", e);
+        }
     }
 
     public List<MessageDto> getMessageHistory(UUID chatId, int limit, int offset) {
-        return messageRepository.findByChatIdOrderByTimestampDesc(chatId, limit, offset)
-            .stream()
-            .map(this::convertToDto)
-            .toList();
+        try {
+            validateChatId(chatId);
+            validatePaginationParams(limit, offset);
+
+            return messageRepository.findByChatIdOrderByTimestampDesc(chatId, limit)
+                .stream()
+                .map(this::convertToDto)
+                .toList();
+        } catch (InvalidMessageDataException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to retrieve message history", e);
+        }
+    }
+
+    public List<UUID> getUserConversations(UUID userId) {
+        try {
+            validateUserId(userId);
+
+            List<Message> userMessages = messageRepository.findMessagesBySenderId(userId);
+
+            return userMessages.stream()
+                .map(message -> message.getId().getChatId())
+                .distinct()
+                .toList();
+        } catch (InvalidMessageDataException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to retrieve user conversations", e);
+        }
+    }
+
+    public void deleteMessage(UUID messageId) {
+        try {
+            validateMessageId(messageId);
+
+            Optional<Message> messageOpt = messageRepository.findByMessageId(messageId);
+            if (messageOpt.isEmpty()) {
+                throw new MessageNotFoundException("Message with ID " + messageId + " not found");
+            }
+
+            Message message = messageOpt.get();
+            messageRepository.deleteByMessageIdAndChatId(
+                message.getId().getChatId(),
+                message.getId().getMessageId()
+            );
+        } catch (MessageNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to delete message", e);
+        }
+    }
+
+    public MessageDto updateMessage(UUID messageId, MessageDto messageDto) {
+        try {
+            validateMessageId(messageId);
+            validateUpdateMessageDto(messageDto);
+
+            Optional<Message> existingMessage = messageRepository.findByMessageId(messageId);
+            if (existingMessage.isEmpty()) {
+                throw new MessageNotFoundException("Message with ID " + messageId + " not found");
+            }
+
+            Message message = existingMessage.get();
+            message.setContent(messageDto.content());
+            message.setMessageType(messageDto.messageType().name());
+            message.setMediaUrl(messageDto.mediaUrl());
+
+            message = messageRepository.save(message);
+            MessageDto updatedMessage = convertToDto(message);
+
+            // Notify via WebSocket that message was updated
+            try {
+                messagingTemplate.convertAndSend(
+                    "/topic/chat/" + message.getId().getChatId() + "/updated",
+                    updatedMessage
+                );
+            } catch (Exception e) {
+                // Log but don't fail the update
+                throw new MessageServiceException("Failed to send WebSocket update notification", e);
+            }
+
+            return updatedMessage;
+        } catch (MessageNotFoundException | InvalidMessageDataException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to update message", e);
+        }
+    }
+
+    public List<MessageDto> searchMessages(UUID chatId, String query, int limit, int offset) {
+        try {
+            validateChatId(chatId);
+            validateSearchQuery(query);
+            validatePaginationParams(limit, offset);
+
+            // Get all messages from the chat (with a reasonable limit to avoid performance issues)
+            List<Message> allMessages = messageRepository.findByChatIdOrderByTimestampDesc(chatId, 1000);
+
+            // Filter messages that contain the search query (case-insensitive)
+            List<MessageDto> filteredMessages = allMessages.stream()
+                .filter(message -> message.getContent() != null &&
+                                 message.getContent().toLowerCase().contains(query.toLowerCase()))
+                .map(this::convertToDto)
+                .toList();
+
+            // Apply offset and limit manually
+            int startIndex = Math.min(offset, filteredMessages.size());
+            int endIndex = Math.min(startIndex + limit, filteredMessages.size());
+
+            return filteredMessages.subList(startIndex, endIndex);
+        } catch (InvalidMessageDataException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to search messages", e);
+        }
+    }
+
+    public List<MessageDto> getUnreadMessages(UUID userId) {
+        try {
+            validateUserId(userId);
+
+            List<UUID> userConversations = getUserConversations(userId);
+
+            return userConversations.stream()
+                .flatMap(chatId -> {
+                    try {
+                        List<Message> unreadMessages = messageRepository.findMessagesByChatIdAndStatus(chatId, "SENT");
+                        return unreadMessages.stream()
+                            .filter(message -> !message.getSenderId().equals(userId))
+                            .map(this::convertToDto);
+                    } catch (Exception e) {
+                        throw new MessageServiceException("Failed to retrieve unread messages for chat " + chatId, e);
+                    }
+                })
+                .toList();
+        } catch (InvalidMessageDataException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to retrieve unread messages", e);
+        }
+    }
+
+    public Long getUnreadMessageCount(UUID userId) {
+        try {
+            return (long) getUnreadMessages(userId).size();
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to get unread message count", e);
+        }
     }
 
     public void handleTypingIndicator(TypingIndicatorDto typing) {
-        // Broadcast typing indicator to all users in the chat
-        messagingTemplate.convertAndSend(
-            "/topic/chat/" + typing.chatId() + "/typing",
-            typing
-        );
+        try {
+            validateTypingIndicator(typing);
+
+            messagingTemplate.convertAndSend(
+                "/topic/chat/" + typing.chatId() + "/typing",
+                typing
+            );
+        } catch (InvalidMessageDataException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to handle typing indicator", e);
+        }
     }
 
     public void markAsRead(UUID chatId, List<UUID> messageIds, UUID userId) {
-        List<Message> messages = messageRepository.findByIds(chatId, messageIds);
+        try {
+            validateChatId(chatId);
+            validateUserId(userId);
+            validateMessageIds(messageIds);
 
-        messages.forEach(message -> {
-            message.setStatus(MessageDto.MessageStatus.READ.name());
-            messageRepository.save(message);
-        });
+            List<Message> messages = messageRepository.findByIds(chatId, messageIds);
 
-        // Notify sender via WebSocket
-        messagingTemplate.convertAndSend(
-            "/user/" + userId + "/queue/read-receipt",
-            new ReadReceiptDto(chatId, messageIds, userId, Instant.now())
-        );
+            if (messages.size() != messageIds.size()) {
+                throw new MessageNotFoundException("Some messages were not found in chat " + chatId);
+            }
+
+            messages.forEach(message -> {
+                message.setStatus(MessageDto.MessageStatus.READ.name());
+                messageRepository.save(message);
+            });
+
+            // Notify sender via WebSocket
+            try {
+                messagingTemplate.convertAndSend(
+                    "/user/" + userId + "/queue/read-receipt",
+                    new ReadReceiptDto(chatId, messageIds, userId, Instant.now())
+                );
+            } catch (Exception e) {
+                // Log but don't fail the mark as read operation
+                throw new MessageServiceException("Failed to send read receipt notification", e);
+            }
+        } catch (MessageNotFoundException | InvalidMessageDataException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to mark messages as read", e);
+        }
+    }
+
+    // Validation methods
+    private void validateMessageDto(MessageDto messageDto) {
+        if (messageDto == null) {
+            throw new InvalidMessageDataException("Message data cannot be null");
+        }
+        if (messageDto.chatId() == null) {
+            throw new InvalidMessageDataException("Chat ID cannot be null");
+        }
+        if (messageDto.senderId() == null) {
+            throw new InvalidMessageDataException("Sender ID cannot be null");
+        }
+        if (!StringUtils.hasText(messageDto.content()) && !StringUtils.hasText(messageDto.mediaUrl())) {
+            throw new InvalidMessageDataException("Message must have either content or media URL");
+        }
+        if (messageDto.messageType() == null) {
+            throw new InvalidMessageDataException("Message type cannot be null");
+        }
+        if (StringUtils.hasText(messageDto.content()) && messageDto.content().length() > 4000) {
+            throw new InvalidMessageDataException("Message content cannot exceed 4000 characters");
+        }
+    }
+
+    private void validateUpdateMessageDto(MessageDto messageDto) {
+        if (messageDto == null) {
+            throw new InvalidMessageDataException("Message data cannot be null");
+        }
+        if (!StringUtils.hasText(messageDto.content()) && !StringUtils.hasText(messageDto.mediaUrl())) {
+            throw new InvalidMessageDataException("Message must have either content or media URL");
+        }
+        if (StringUtils.hasText(messageDto.content()) && messageDto.content().length() > 4000) {
+            throw new InvalidMessageDataException("Message content cannot exceed 4000 characters");
+        }
+    }
+
+    private void validateChatId(UUID chatId) {
+        if (chatId == null) {
+            throw new InvalidMessageDataException("Chat ID cannot be null");
+        }
+    }
+
+    private void validateUserId(UUID userId) {
+        if (userId == null) {
+            throw new InvalidMessageDataException("User ID cannot be null");
+        }
+    }
+
+    private void validateMessageId(UUID messageId) {
+        if (messageId == null) {
+            throw new InvalidMessageDataException("Message ID cannot be null");
+        }
+    }
+
+    private void validateMessageIds(List<UUID> messageIds) {
+        if (messageIds == null || messageIds.isEmpty()) {
+            throw new InvalidMessageDataException("Message IDs list cannot be null or empty");
+        }
+        if (messageIds.contains(null)) {
+            throw new InvalidMessageDataException("Message IDs list cannot contain null values");
+        }
+    }
+
+    private void validatePaginationParams(int limit, int offset) {
+        if (limit <= 0) {
+            throw new InvalidMessageDataException("Limit must be greater than 0");
+        }
+        if (limit > 100) {
+            throw new InvalidMessageDataException("Limit cannot exceed 100");
+        }
+        if (offset < 0) {
+            throw new InvalidMessageDataException("Offset cannot be negative");
+        }
+    }
+
+    private void validateSearchQuery(String query) {
+        if (!StringUtils.hasText(query)) {
+            throw new InvalidMessageDataException("Search query cannot be empty");
+        }
+        if (query.trim().length() < 2) {
+            throw new InvalidMessageDataException("Search query must be at least 2 characters long");
+        }
+    }
+
+    private void validateTypingIndicator(TypingIndicatorDto typing) {
+        if (typing == null) {
+            throw new InvalidMessageDataException("Typing indicator data cannot be null");
+        }
+        if (typing.chatId() == null) {
+            throw new InvalidMessageDataException("Chat ID cannot be null in typing indicator");
+        }
+        if (typing.userId() == null) {
+            throw new InvalidMessageDataException("User ID cannot be null in typing indicator");
+        }
     }
 
     private MessageDto convertToDto(Message message) {

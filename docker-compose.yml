@@ -172,6 +172,8 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATA_CASSANDRA_CONTACT_POINTS: cassandra
+      SPRING_DATA_CASSANDRA_PORT: 9042
+      SPRING_DATA_CASSANDRA_LOCAL_DATACENTER: datacenter1
       SPRING_REDIS_HOST: redis
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
@@ -234,25 +236,6 @@ services:
         condition: service_healthy
     networks:
       - indchat-network
-
-  notification-service:
-    build:
-      context: .
-      dockerfile: notification-service/Dockerfile
-    restart: unless-stopped
-    ports:
-      - "8087:8087"
-    environment:
-      SPRING_PROFILES_ACTIVE: docker
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      FIREBASE_CREDENTIALS: /app/config/firebase-credentials.json
-    depends_on:
-      kafka:
-        condition: service_started
-    networks:
-      - indchat-network
-    volumes:
-      - ./config/firebase-credentials.json:/app/config/firebase-credentials.json:ro
 
 volumes:
   cassandra_data:

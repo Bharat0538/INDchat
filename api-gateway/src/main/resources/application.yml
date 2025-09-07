@@ -31,18 +31,13 @@ spring:
           filters:
             - RewritePath=/users/(?<segment>.*), /api/v1/users/${segment}
 
-        # Message service routes
-        - id: message-service-v1
-          uri: http://message-service:8083
+        # Message service routes - WebSocket only (no REST endpoints)
+        - id: message-service-websocket
+          uri: ws://message-service:8083
           predicates:
-            - Path=/api/v1/messages/**
-        - id: message-service-direct
-          uri: http://message-service:8083
-          predicates:
-            - Path=/messages/**
-          filters:
-            - RewritePath=/messages/(?<segment>.*), /api/v1/messages/${segment}
-        - id: message-service-ws
+            - Path=/ws-chat/**
+        # SockJS fallback for WebSocket
+        - id: message-service-sockjs
           uri: http://message-service:8083
           predicates:
             - Path=/ws-chat/**
@@ -82,15 +77,3 @@ spring:
             - Path=/presence/**
           filters:
             - RewritePath=/presence/(?<segment>.*), /api/v1/presence/${segment}
-
-        # Notification service routes
-        - id: notification-service-v1
-          uri: http://notification-service:8087
-          predicates:
-            - Path=/api/v1/notifications/**
-        - id: notification-service-direct
-          uri: http://notification-service:8087
-          predicates:
-            - Path=/notifications/**
-          filters:
-            - RewritePath=/notifications/(?<segment>.*), /api/v1/notifications/${segment}

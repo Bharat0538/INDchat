@@ -1,0 +1,716 @@
+{
+	"info": {
+		"_postman_id": "message-service-api-collection",
+		"name": "Message Service API - Complete Collection",
+		"description": "Complete API collection for INDChat Message Service with all endpoints including REST APIs and WebSocket testing guidance",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "message-service"
+	},
+	"item": [
+		{
+			"name": "Health & Status",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Check if the message service is running and healthy"
+					},
+					"response": []
+				}
+			],
+			"description": "Basic health and status endpoints"
+		},
+		{
+			"name": "Message Operations",
+			"item": [
+				{
+					"name": "Send Text Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"chatId\": \"{{chat_id_1}}\",\n    \"senderId\": \"{{user_id_1}}\",\n    \"content\": \"Hello, this is a test message!\",\n    \"messageType\": \"TEXT\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/send",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"send"
+							]
+						},
+						"description": "Send a text message to a chat"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Image Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"chatId\": \"{{chat_id_1}}\",\n    \"senderId\": \"{{user_id_1}}\",\n    \"content\": \"Check out this image!\",\n    \"messageType\": \"IMAGE\",\n    \"mediaUrl\": \"https://example.com/image.jpg\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/send",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"send"
+							]
+						},
+						"description": "Send an image message with media URL"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Video Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"chatId\": \"{{chat_id_1}}\",\n    \"senderId\": \"{{user_id_1}}\",\n    \"content\": \"Here is a video file\",\n    \"messageType\": \"VIDEO\",\n    \"mediaUrl\": \"https://example.com/video.mp4\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/send",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"send"
+							]
+						},
+						"description": "Send a video message with media URL"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Audio Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"chatId\": \"{{chat_id_1}}\",\n    \"senderId\": \"{{user_id_1}}\",\n    \"content\": \"Voice message\",\n    \"messageType\": \"AUDIO\",\n    \"mediaUrl\": \"https://example.com/audio.mp3\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/send",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"send"
+							]
+						},
+						"description": "Send an audio message with media URL"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Document Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"chatId\": \"{{chat_id_1}}\",\n    \"senderId\": \"{{user_id_1}}\",\n    \"content\": \"Important document attached\",\n    \"messageType\": \"DOCUMENT\",\n    \"mediaUrl\": \"https://example.com/document.pdf\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/send",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"send"
+							]
+						},
+						"description": "Send a document message with media URL"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Message",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"chatId\": \"{{chat_id_1}}\",\n    \"senderId\": \"{{user_id_1}}\",\n    \"content\": \"Updated message content\",\n    \"messageType\": \"TEXT\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/{{message_id_1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"{{message_id_1}}"
+							]
+						},
+						"description": "Update an existing message content"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Message",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/{{message_id_1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"{{message_id_1}}"
+							]
+						},
+						"description": "Delete a specific message by ID"
+					},
+					"response": []
+				}
+			],
+			"description": "Core message operations - send, update, delete messages"
+		},
+		{
+			"name": "Message Retrieval",
+			"item": [
+				{
+					"name": "Get Message History (Default)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/chat/{{chat_id_1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"chat",
+								"{{chat_id_1}}"
+							]
+						},
+						"description": "Get message history for a chat (default 20 messages)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Message History (Paginated)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/chat/{{chat_id_1}}?limit=10&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"chat",
+								"{{chat_id_1}}"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Number of messages to retrieve"
+								},
+								{
+									"key": "offset",
+									"value": "0",
+									"description": "Number of messages to skip"
+								}
+							]
+						},
+						"description": "Get paginated message history for a chat"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Message History (Next Page)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/chat/{{chat_id_1}}?limit=10&offset=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"chat",
+								"{{chat_id_1}}"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "offset",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Get next page of message history"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Messages in Chat",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/search/{{chat_id_1}}?query=hello&limit=10&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"search",
+								"{{chat_id_1}}"
+							],
+							"query": [
+								{
+									"key": "query",
+									"value": "hello",
+									"description": "Search term"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						},
+						"description": "Search for messages containing specific text in a chat"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Messages (Advanced)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/search/{{chat_id_1}}?query=important&limit=20&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"search",
+								"{{chat_id_1}}"
+							],
+							"query": [
+								{
+									"key": "query",
+									"value": "important"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						},
+						"description": "Advanced search with different terms and pagination"
+					},
+					"response": []
+				}
+			],
+			"description": "Message retrieval and search operations"
+		},
+		{
+			"name": "User & Conversation Management",
+			"item": [
+				{
+					"name": "Get User Conversations",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/conversations/{{user_id_1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"conversations",
+								"{{user_id_1}}"
+							]
+						},
+						"description": "Get all conversation IDs for a specific user"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Unread Messages",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/unread/{{user_id_1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"unread",
+								"{{user_id_1}}"
+							]
+						},
+						"description": "Get all unread messages for a user"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Unread Message Count",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/count/unread/{{user_id_1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"count",
+								"unread",
+								"{{user_id_1}}"
+							]
+						},
+						"description": "Get count of unread messages for a user"
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Messages as Read",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "[\n    \"{{message_id_1}}\",\n    \"{{message_id_2}}\"\n]"
+						},
+						"url": {
+							"raw": "{{base_url}}/mark-read/{{chat_id_1}}?userId={{user_id_1}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"mark-read",
+								"{{chat_id_1}}"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{user_id_1}}",
+									"description": "ID of the user marking messages as read"
+								}
+							]
+						},
+						"description": "Mark specific messages as read for a user"
+					},
+					"response": []
+				}
+			],
+			"description": "User-specific operations and conversation management"
+		},
+		{
+			"name": "Testing Scenarios",
+			"item": [
+				{
+					"name": "Complete Test Workflow",
+					"item": [
+						{
+							"name": "1. Health Check",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/health",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"health"
+									]
+								},
+								"description": "Step 1: Verify service is running"
+							},
+							"response": []
+						},
+						{
+							"name": "2. Send First Message",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"chatId\": \"{{chat_id_1}}\",\n    \"senderId\": \"{{user_id_1}}\",\n    \"content\": \"My first test message\",\n    \"messageType\": \"TEXT\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/send",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"send"
+									]
+								},
+								"description": "Step 2: Send a test message"
+							},
+							"response": []
+						},
+						{
+							"name": "3. Send Second Message",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"chatId\": \"{{chat_id_1}}\",\n    \"senderId\": \"{{user_id_2}}\",\n    \"content\": \"Response message\",\n    \"messageType\": \"TEXT\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/send",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"send"
+									]
+								},
+								"description": "Step 3: Send a response message from another user"
+							},
+							"response": []
+						},
+						{
+							"name": "4. Get Message History",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/chat/{{chat_id_1}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"chat",
+										"{{chat_id_1}}"
+									]
+								},
+								"description": "Step 4: Retrieve message history"
+							},
+							"response": []
+						},
+						{
+							"name": "5. Search Messages",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/search/{{chat_id_1}}?query=test",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"search",
+										"{{chat_id_1}}"
+									],
+									"query": [
+										{
+											"key": "query",
+											"value": "test"
+										}
+									]
+								},
+								"description": "Step 5: Search for messages"
+							},
+							"response": []
+						},
+						{
+							"name": "6. Get User Conversations",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/conversations/{{user_id_1}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"conversations",
+										"{{user_id_1}}"
+									]
+								},
+								"description": "Step 6: Get user's conversations"
+							},
+							"response": []
+						},
+						{
+							"name": "7. Get Unread Count",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/count/unread/{{user_id_1}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"count",
+										"unread",
+										"{{user_id_1}}"
+									]
+								},
+								"description": "Step 7: Check unread message count"
+							},
+							"response": []
+						}
+					],
+					"description": "Complete testing workflow - run in sequence"
+				}
+			],
+			"description": "Predefined testing scenarios and workflows"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8083/api/v1/messages",
+			"type": "string",
+			"description": "Base URL for the Message Service API"
+		},
+		{
+			"key": "chat_id_1",
+			"value": "123e4567-e89b-12d3-a456-426614174000",
+			"type": "string",
+			"description": "Sample Chat ID 1"
+		},
+		{
+			"key": "chat_id_2",
+			"value": "234e5678-e89b-12d3-a456-426614174001",
+			"type": "string",
+			"description": "Sample Chat ID 2"
+		},
+		{
+			"key": "chat_id_3",
+			"value": "345e6789-e89b-12d3-a456-426614174002",
+			"type": "string",
+			"description": "Sample Chat ID 3"
+		},
+		{
+			"key": "user_id_1",
+			"value": "456e7890-e89b-12d3-a456-426614174001",
+			"type": "string",
+			"description": "Sample User ID 1"
+		},
+		{
+			"key": "user_id_2",
+			"value": "567e8901-e89b-12d3-a456-426614174002",
+			"type": "string",
+			"description": "Sample User ID 2"
+		},
+		{
+			"key": "user_id_3",
+			"value": "678e9012-e89b-12d3-a456-426614174003",
+			"type": "string",
+			"description": "Sample User ID 3"
+		},
+		{
+			"key": "message_id_1",
+			"value": "789e0123-e89b-12d3-a456-426614174004",
+			"type": "string",
+			"description": "Sample Message ID 1"
+		},
+		{
+			"key": "message_id_2",
+			"value": "890e1234-e89b-12d3-a456-426614174005",
+			"type": "string",
+			"description": "Sample Message ID 2"
+		}
+	]
+}
+

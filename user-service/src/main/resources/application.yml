@@ -5,14 +5,14 @@ spring:
   application:
     name: user-service
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/indchat_db}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/indchat_db}
     username: ${POSTGRES_USER:indchat_user}
     password: ${POSTGRES_PASSWORD:indchat_password}
   jpa:
     hibernate:
       ddl-auto: update
   redis:
-    host: ${SPRING_REDIS_HOST:localhost}
+    host: ${SPRING_REDIS_HOST:redis}
     port: 6379
 
 management:

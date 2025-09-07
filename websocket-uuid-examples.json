@@ -1,0 +1,17 @@
+// This file contains examples of correct and incorrect UUID formats for WebSocket messages.
+{
+  "chatId": "550e8400-e29b-41d4-a716-446655440000",
+  "messageIds": [
+    "123e4567-e89b-12d3-a456-426614174000",
+    "123e4567-e89b-12d3-a456-426614174001"
+  ]
+}
+
+// Example of INCORRECT message (what's causing your error)
+{
+  "chatId": "550e8400-e29b-41d4-a716-446655440000",
+  "messageIds": ["msg1", "msg2"]  // ❌ These are NOT valid UUIDs
+}
+
+// Generate valid UUIDs in JavaScript (for testing):
+// crypto.randomUUID() or use online UUID generator
