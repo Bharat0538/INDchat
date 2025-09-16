@@ -1,0 +1,498 @@
+# INDChat API Endpoints - Complete CURL Documentation
+# =====================================================
+# Base URL: http://localhost:8080 (API Gateway)
+# Authentication: All endpoints (except health/public) require JWT token
+# Format: Authorization: Bearer <JWT_TOKEN>
+#
+# Generated on: September 8, 2025
+# Project: INDChat Microservices Architecture
+
+# =====================================================
+# AUTHENTICATION SERVICE ENDPOINTS
+# =====================================================
+
+## 1. Send OTP for Login/Registration
+curl -X POST 'http://localhost:8080/auth/send-otp' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "phoneNumber": "+918549456790"
+  }'
+
+## 2. Register New User
+curl -X POST 'http://localhost:8080/auth/register' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "phoneNumber": "+918549456790",
+    "name": "John Doe",
+    "otp": "123456"
+  }'
+
+## 3. User Login
+curl -X POST 'http://localhost:8080/auth/login' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "phoneNumber": "+918549456790",
+    "otp": "123456"
+  }'
+
+## 4. Get Current User Profile (Auth Service)
+curl -X GET 'http://localhost:8080/auth/me' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+# =====================================================
+# USER SERVICE ENDPOINTS
+# =====================================================
+
+## 5. User Service Health Check
+curl -X GET 'http://localhost:8080/users/health'
+
+## 6. Get Current User Profile
+curl -X GET 'http://localhost:8080/users/me' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 7. Update Current User Profile
+curl -X PUT 'http://localhost:8080/users/me' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "Updated Name",
+    "bio": "My new bio",
+    "avatarUrl": "https://example.com/avatar.jpg",
+    "status": "ONLINE"
+  }'
+
+## 8. Get User By ID
+curl -X GET 'http://localhost:8080/users/{userId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 9. Search Users by Name or Phone
+curl -X GET 'http://localhost:8080/users/search?query=john&limit=20' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 10. Get User By Phone Number
+curl -X GET 'http://localhost:8080/users/phone/+918549456790' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 11. Block User
+curl -X POST 'http://localhost:8080/users/{userId}/block' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 12. Unblock User
+curl -X DELETE 'http://localhost:8080/users/{userId}/block' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 13. Get Blocked Users List
+curl -X GET 'http://localhost:8080/users/blocked' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+# =====================================================
+# CONTACT MANAGEMENT ENDPOINTS
+# =====================================================
+
+## 14. Add Contact
+curl -X POST 'http://localhost:8080/users/contacts' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "contactUserId": "606ffabc-e35e-435d-bbee-f63fe5bc38fc",
+    "contactName": "John Doe"
+  }'
+
+## 15. Get All Contacts
+curl -X GET 'http://localhost:8080/users/contacts' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 16. Remove Contact
+curl -X DELETE 'http://localhost:8080/users/contacts/{contactUserId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 17. Update Contact Name
+curl -X PUT 'http://localhost:8080/users/contacts/{contactUserId}?contactName=New%20Name' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+# =====================================================
+# MESSAGE SERVICE ENDPOINTS
+# =====================================================
+
+## 18. Message Service Health Check
+curl -X GET 'http://localhost:8080/messages/health'
+
+## 19. Initiate Direct Chat
+curl -X POST 'http://localhost:8080/messages/initiate-chat' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "participantUserId": "606ffabc-e35e-435d-bbee-f63fe5bc38fc",
+    "initialMessage": "Hello! How are you?"
+  }'
+
+## 20. Get User Chats
+curl -X GET 'http://localhost:8080/messages/chats' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 21. Send Message
+curl -X POST 'http://localhost:8080/messages/send' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "messageId": "550e8400-e29b-41d4-a716-446655440000",
+    "chatId": "550e8400-e29b-41d4-a716-446655440001",
+    "content": "Hello World!",
+    "messageType": "TEXT",
+    "mediaUrl": null,
+    "status": "SENT",
+    "timestamp": "2025-09-08T12:00:00Z"
+  }'
+
+## 22. Get Message History for Chat
+curl -X GET 'http://localhost:8080/messages/chat/{chatId}?limit=20&offset=0' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 23. Get User Conversations (Alternative)
+curl -X GET 'http://localhost:8080/messages/conversations' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 24. Get User Conversations (Alternative Method)
+curl -X GET 'http://localhost:8080/messages/conversations-alt' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 25. Mark Messages as Read
+curl -X PUT 'http://localhost:8080/messages/mark-read/{chatId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]'
+
+## 26. Delete Message
+curl -X DELETE 'http://localhost:8080/messages/{messageId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 27. Update Message
+curl -X PUT 'http://localhost:8080/messages/{messageId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "messageId": "550e8400-e29b-41d4-a716-446655440000",
+    "chatId": "550e8400-e29b-41d4-a716-446655440001",
+    "content": "Updated message content",
+    "messageType": "TEXT",
+    "mediaUrl": null,
+    "status": "EDITED",
+    "timestamp": "2025-09-08T12:00:00Z"
+  }'
+
+## 28. Search Messages in Chat
+curl -X GET 'http://localhost:8080/messages/search/{chatId}?query=hello&limit=20&offset=0' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 29. Get Unread Messages
+curl -X GET 'http://localhost:8080/messages/unread' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 30. Get Unread Message Count
+curl -X GET 'http://localhost:8080/messages/count/unread' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+# =====================================================
+# GROUP SERVICE ENDPOINTS
+# =====================================================
+
+## 31. Group Service Health Check
+curl -X GET 'http://localhost:8080/groups/health'
+
+## 32. Create Group
+curl -X POST 'http://localhost:8080/groups' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "My Group",
+    "description": "Group description",
+    "avatarUrl": "https://example.com/group-avatar.jpg"
+  }'
+
+## 33. Get User Groups
+curl -X GET 'http://localhost:8080/groups' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 34. Get Group Details
+curl -X GET 'http://localhost:8080/groups/{groupId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 35. Update Group
+curl -X PUT 'http://localhost:8080/groups/{groupId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "Updated Group Name",
+    "description": "Updated description",
+    "avatarUrl": "https://example.com/new-avatar.jpg"
+  }'
+
+## 36. Delete Group
+curl -X DELETE 'http://localhost:8080/groups/{groupId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 37. Add Member to Group
+curl -X POST 'http://localhost:8080/groups/{groupId}/members' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "userId": "606ffabc-e35e-435d-bbee-f63fe5bc38fc"
+  }'
+
+## 38. Remove Member from Group
+curl -X DELETE 'http://localhost:8080/groups/{groupId}/members/{userId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 39. Get Group Members
+curl -X GET 'http://localhost:8080/groups/{groupId}/members' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 40. Leave Group
+curl -X POST 'http://localhost:8080/groups/{groupId}/leave' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 41. Update Member Role
+curl -X PUT 'http://localhost:8080/groups/{groupId}/members/{userId}/role' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "role": "ADMIN"
+  }'
+
+# =====================================================
+# MEDIA SERVICE ENDPOINTS
+# =====================================================
+
+## 42. Media Service Health Check
+curl -X GET 'http://localhost:8080/media/health'
+
+## 43. Upload Media File
+curl -X POST 'http://localhost:8080/media/upload' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -F 'file=@/path/to/your/file.jpg' \
+  -F 'chatId=550e8400-e29b-41d4-a716-446655440001'
+
+## 44. Get Media File
+curl -X GET 'http://localhost:8080/media/{mediaId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 45. Delete Media File
+curl -X DELETE 'http://localhost:8080/media/{mediaId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 46. Get Media Metadata
+curl -X GET 'http://localhost:8080/media/{mediaId}/metadata' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 47. Get Chat Media
+curl -X GET 'http://localhost:8080/media/chat/{chatId}?limit=20&offset=0' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+# =====================================================
+# PRESENCE SERVICE ENDPOINTS
+# =====================================================
+
+## 48. Presence Service Health Check
+curl -X GET 'http://localhost:8080/presence/health'
+
+## 49. Update User Presence
+curl -X POST 'http://localhost:8080/presence/update' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "status": "ONLINE"
+  }'
+
+## 50. Get User Presence
+curl -X GET 'http://localhost:8080/presence/{userId}' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 51. Get Multiple Users Presence
+curl -X POST 'http://localhost:8080/presence/bulk' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "userIds": ["606ffabc-e35e-435d-bbee-f63fe5bc38fc", "706ffabc-e35e-435d-bbee-f63fe5bc38fd"]
+  }'
+
+## 52. Set User Status
+curl -X PUT 'http://localhost:8080/presence/status' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "status": "BUSY",
+    "message": "In a meeting"
+  }'
+
+# =====================================================
+# NOTIFICATION SERVICE ENDPOINTS
+# =====================================================
+
+## 53. Notification Service Health Check
+curl -X GET 'http://localhost:8080/notifications/health'
+
+## 54. Get User Notifications
+curl -X GET 'http://localhost:8080/notifications' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 55. Mark Notification as Read
+curl -X PUT 'http://localhost:8080/notifications/{notificationId}/read' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 56. Mark All Notifications as Read
+curl -X PUT 'http://localhost:8080/notifications/read-all' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 57. Get Notification Settings
+curl -X GET 'http://localhost:8080/notifications/settings' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+## 58. Update Notification Settings
+curl -X PUT 'http://localhost:8080/notifications/settings' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "enablePushNotifications": true,
+    "enableSoundNotifications": false,
+    "enableEmailNotifications": true
+  }'
+
+# =====================================================
+# WEBSOCKET ENDPOINTS
+# =====================================================
+
+## 59. WebSocket Connection for Real-time Chat
+# Connect to WebSocket for real-time messaging
+# URL: ws://localhost:8080/ws-chat
+# Headers: Authorization: Bearer <JWT_TOKEN>
+
+## Example JavaScript WebSocket Connection:
+# const socket = new WebSocket('ws://localhost:8080/ws-chat', [], {
+#   headers: {
+#     'Authorization': 'Bearer <JWT_TOKEN>'
+#   }
+# });
+
+## 60. Subscribe to Chat Messages
+# Topic: /topic/chat/{chatId}
+# Example: /topic/chat/550e8400-e29b-41d4-a716-446655440001
+
+## 61. Subscribe to Typing Indicators
+# Topic: /topic/chat/{chatId}/typing
+# Example: /topic/chat/550e8400-e29b-41d4-a716-446655440001/typing
+
+## 62. Subscribe to Read Receipts
+# Topic: /user/{userId}/queue/read-receipt
+
+## 63. Send Message via WebSocket
+# Destination: /app/chat.sendMessage
+# Payload: MessageDto JSON
+
+## 64. Send Typing Indicator via WebSocket
+# Destination: /app/chat.typing
+# Payload: TypingIndicatorDto JSON
+
+# =====================================================
+# API GATEWAY HEALTH CHECK
+# =====================================================
+
+## 65. API Gateway Health Check
+curl -X GET 'http://localhost:8080/actuator/health'
+
+# =====================================================
+# AUTHENTICATION FLOW EXAMPLES
+# =====================================================
+
+## Complete User Registration Flow:
+# 1. Send OTP
+curl -X POST 'http://localhost:8080/auth/send-otp' \
+  -H 'Content-Type: application/json' \
+  -d '{"phoneNumber": "+918549456790"}'
+
+# 2. Register with OTP
+curl -X POST 'http://localhost:8080/auth/register' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "phoneNumber": "+918549456790",
+    "name": "John Doe",
+    "otp": "123456"
+  }'
+
+## Complete User Login Flow:
+# 1. Send OTP
+curl -X POST 'http://localhost:8080/auth/send-otp' \
+  -H 'Content-Type: application/json' \
+  -d '{"phoneNumber": "+918549456790"}'
+
+# 2. Login with OTP
+curl -X POST 'http://localhost:8080/auth/login' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "phoneNumber": "+918549456790",
+    "otp": "123456"
+  }'
+
+## Complete Messaging Flow:
+# 1. Search for users
+curl -X GET 'http://localhost:8080/users/search?query=john' \
+  -H 'Authorization: Bearer <JWT_TOKEN>'
+
+# 2. Add to contacts (optional)
+curl -X POST 'http://localhost:8080/users/contacts' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "contactUserId": "found-user-id",
+    "contactName": "John"
+  }'
+
+# 3. Initiate chat
+curl -X POST 'http://localhost:8080/messages/initiate-chat' \
+  -H 'Authorization: Bearer <JWT_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "participantUserId": "found-user-id",
+    "initialMessage": "Hello!"
+  }'
+
+# =====================================================
+# NOTES FOR UI TEAM
+# =====================================================
+#
+# 1. BASE URL: All endpoints use http://localhost:8080 (API Gateway)
+#
+# 2. AUTHENTICATION:
+#    - All endpoints (except health checks and auth) require JWT token
+#    - Include in header: Authorization: Bearer <JWT_TOKEN>
+#    - Get JWT token from login/register response
+#
+# 3. ERROR HANDLING:
+#    - 401 Unauthorized: Invalid/expired JWT token
+#    - 403 Forbidden: Access denied
+#    - 404 Not Found: Resource not found
+#    - 500 Internal Server Error: Server error
+#
+# 4. WEBSOCKET:
+#    - Real-time messaging uses WebSocket at ws://localhost:8080/ws-chat
+#    - Include JWT token in connection headers
+#
+# 5. PAGINATION:
+#    - Most list endpoints support limit and offset parameters
+#    - Default limit is usually 20, maximum is 100
+#
+# 6. UUID FORMAT:
+#    - All IDs are UUID format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+#
+# 7. TIMESTAMP FORMAT:
+#    - ISO 8601 format: 2025-09-08T12:00:00Z
+#
+# 8. PHONE NUMBER FORMAT:
+#    - International format with + prefix: +918549456790
+#
+# 9. FILE UPLOADS:
+#    - Use multipart/form-data for media uploads
+#    - Maximum file size limits apply (check service configuration)
+#
+# 10. CORS:
+#     - CORS is configured to allow frontend domains
+#     - Include appropriate headers in requests

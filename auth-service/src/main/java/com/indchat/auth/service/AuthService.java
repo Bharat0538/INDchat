@@ -5,6 +5,7 @@ import com.indchat.auth.dto.RegisterRequest;
 import com.indchat.auth.dto.AuthResponse;
 import com.indchat.auth.entity.User;
 import com.indchat.auth.repository.UserRepository;
+import com.indchat.auth.client.UserServiceClient;
 import com.indchat.shared.security.JwtUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,11 +19,13 @@ public class AuthService {
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
     private final OtpService otpService;
+    private final UserServiceClient userServiceClient;
 
-    public AuthService(UserRepository userRepository, JwtUtil jwtUtil, OtpService otpService) {
+    public AuthService(UserRepository userRepository, JwtUtil jwtUtil, OtpService otpService, UserServiceClient userServiceClient) {
         this.userRepository = userRepository;
         this.jwtUtil = jwtUtil;
         this.otpService = otpService;
+        this.userServiceClient = userServiceClient;
     }
 
     public String sendOtp(String phoneNumber) {
@@ -47,6 +50,9 @@ public class AuthService {
         user.setStatus(User.UserStatus.ONLINE);
 
         user = userRepository.save(user);
+
+        // AUTOMATICALLY CREATE USER IN USER-SERVICE
+        userServiceClient.createUserInUserService(user.getId(), user.getPhoneNumber(), user.getName());
 
         String token = jwtUtil.generateToken(user.getId(), user.getPhoneNumber());
 

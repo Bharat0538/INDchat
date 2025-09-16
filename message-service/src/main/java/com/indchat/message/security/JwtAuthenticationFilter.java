@@ -34,24 +34,35 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
 
         String jwt = getJwtFromRequest(request);
+        logger.debug("Processing request: {} with JWT: {}", request.getRequestURI(), jwt != null ? "present" : "absent");
 
         if (StringUtils.hasText(jwt)) {
             try {
                 Claims claims = jwtUtil.validateToken(jwt);
-                UUID userId = UUID.fromString(claims.getSubject());
+                String userIdString = claims.getSubject();
                 String phoneNumber = claims.get("phoneNumber", String.class);
 
-                if (userId != null) {
+                logger.debug("JWT validation successful. UserId: {}, PhoneNumber: {}", userIdString, phoneNumber);
+
+                if (StringUtils.hasText(userIdString)) {
+                    UUID userId = UUID.fromString(userIdString);
                     UserPrincipal userPrincipal = new UserPrincipal(userId, phoneNumber);
+
                     UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(userPrincipal, null, new ArrayList<>());
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                     SecurityContextHolder.getContext().setAuthentication(authentication);
+                    logger.debug("Authentication set successfully for user: {}", userId);
+                } else {
+                    logger.warn("User ID is null or empty in JWT claims");
                 }
             } catch (Exception ex) {
-                logger.warn("Could not set user authentication in security context: {}", ex.getMessage());
+                logger.error("Could not set user authentication in security context", ex);
+                SecurityContextHolder.clearContext();
             }
+        } else {
+            logger.debug("No JWT token found in request");
         }
 
         filterChain.doFilter(request, response);

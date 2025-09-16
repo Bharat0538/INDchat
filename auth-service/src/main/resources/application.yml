@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: auth-service
+  profiles:
+    active: dev
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/indchat_db}
     username: ${POSTGRES_USER:indchat_user}
@@ -24,3 +26,7 @@ spring:
 
 jwt:
   secret: ${JWT_SECRET:your-secret-key-here}
+
+# User Service Configuration for Auto-Sync
+user-service:
+  url: ${USER_SERVICE_URL:http://localhost:8082}

@@ -34,6 +34,8 @@ public class SecurityConfig {
                 // Public endpoints
                 .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                 .requestMatchers("/ws-chat/**").permitAll() // WebSocket endpoints
+                .requestMatchers("/api/v1/messages/health").permitAll() // Health endpoint
+                .requestMatchers("/api/v1/messages/conversations-alt").permitAll() // Alternative endpoint for testing
                 // All other endpoints require authentication
                 .anyRequest().authenticated()
             )

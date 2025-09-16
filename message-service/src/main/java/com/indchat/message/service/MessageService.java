@@ -1,5 +1,6 @@
 package com.indchat.message.service;
 
+import com.indchat.message.dto.ChatDto;
 import com.indchat.message.dto.ReadReceiptDto;
 import com.indchat.message.dto.TypingIndicatorDto;
 import com.indchat.message.entity.Message;
@@ -375,6 +376,196 @@ public class MessageService {
         }
         if (typing.userId() == null) {
             throw new InvalidMessageDataException("User ID cannot be null in typing indicator");
+        }
+    }
+
+    // New methods for chat initiation and direct messaging
+    public ChatDto initiateDirectChat(UUID currentUserId, UUID participantUserId) {
+        try {
+            validateUserId(currentUserId);
+            validateUserId(participantUserId);
+
+            if (currentUserId.equals(participantUserId)) {
+                throw new InvalidMessageDataException("Cannot create chat with yourself");
+            }
+
+            // Check if chat already exists between these users
+            UUID existingChatId = findExistingDirectChat(currentUserId, participantUserId);
+
+            if (existingChatId != null) {
+                // Return existing chat
+                return createChatDto(existingChatId, List.of(currentUserId, participantUserId));
+            }
+
+            // Create new chat ID
+            UUID newChatId = UUID.randomUUID();
+
+            // Create ChatDto for the new chat
+            return createChatDto(newChatId, List.of(currentUserId, participantUserId));
+        } catch (InvalidMessageDataException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to initiate direct chat", e);
+        }
+    }
+
+    public MessageDto sendDirectMessage(UUID senderId, UUID recipientId, String content) {
+        try {
+            validateUserId(senderId);
+            validateUserId(recipientId);
+
+            if (!StringUtils.hasText(content)) {
+                throw new InvalidMessageDataException("Message content cannot be empty");
+            }
+
+            // Get or create chat between users
+            ChatDto chat = initiateDirectChat(senderId, recipientId);
+
+            // Create message DTO
+            MessageDto messageDto = new MessageDto(
+                UUID.randomUUID(),
+                chat.chatId(),
+                senderId,
+                content.trim(),
+                MessageDto.MessageType.TEXT,
+                null,
+                MessageDto.MessageStatus.SENT,
+                Instant.now()
+            );
+
+            // Send the message using existing sendMessage method
+            return sendMessage(messageDto);
+        } catch (InvalidMessageDataException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to send direct message", e);
+        }
+    }
+
+    public List<ChatDto> getUserChats(UUID userId) {
+        try {
+            validateUserId(userId);
+
+            // Get all conversations for the user
+            List<UUID> conversationIds = getUserConversations(userId);
+
+            return conversationIds.stream()
+                .map(chatId -> {
+                    try {
+                        // Get the most recent message for this chat
+                        List<Message> recentMessages = messageRepository.findByChatIdOrderByTimestampDesc(chatId, 1);
+
+                        // Get all participants for this chat (simplified - just get from recent messages)
+                        List<UUID> participants = getParticipantsForChat(chatId, userId);
+
+                        String lastMessage = null;
+                        Instant lastMessageTime = null;
+
+                        if (!recentMessages.isEmpty()) {
+                            Message recent = recentMessages.get(0);
+                            lastMessage = recent.getContent();
+                            lastMessageTime = recent.getTimestamp();
+                        }
+
+                        // Count unread messages for this chat
+                        int unreadCount = countUnreadMessagesInChat(chatId, userId);
+
+                        return new ChatDto(
+                            chatId,
+                            participants,
+                            "DIRECT", // For now, assume all chats are direct
+                            lastMessage,
+                            lastMessageTime,
+                            unreadCount > 0,
+                            unreadCount,
+                            lastMessageTime != null ? lastMessageTime : Instant.now()
+                        );
+                    } catch (Exception e) {
+                        logger.warn("Failed to create ChatDto for chatId: {}. Error: {}", chatId, e.getMessage());
+                        return null;
+                    }
+                })
+                .filter(chat -> chat != null)
+                .toList();
+        } catch (InvalidMessageDataException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new MessageServiceException("Failed to retrieve user chats", e);
+        }
+    }
+
+    // Helper methods for chat functionality
+    private UUID findExistingDirectChat(UUID user1Id, UUID user2Id) {
+        try {
+            // Get conversations for both users
+            List<UUID> user1Conversations = getUserConversations(user1Id);
+            List<UUID> user2Conversations = getUserConversations(user2Id);
+
+            // Find common conversations
+            return user1Conversations.stream()
+                .filter(user2Conversations::contains)
+                .filter(chatId -> {
+                    // Verify this is a direct chat between exactly these two users
+                    List<UUID> participants = getParticipantsForChat(chatId, user1Id);
+                    return participants.size() == 2 &&
+                           participants.contains(user1Id) &&
+                           participants.contains(user2Id);
+                })
+                .findFirst()
+                .orElse(null);
+        } catch (Exception e) {
+            logger.warn("Error finding existing direct chat between users {} and {}: {}",
+                       user1Id, user2Id, e.getMessage());
+            return null;
+        }
+    }
+
+    private ChatDto createChatDto(UUID chatId, List<UUID> participants) {
+        return new ChatDto(
+            chatId,
+            participants,
+            "DIRECT",
+            null, // No last message for new chat
+            null, // No last message time for new chat
+            false, // No unread messages for new chat
+            0, // Zero unread count for new chat
+            Instant.now() // Created now
+        );
+    }
+
+    private List<UUID> getParticipantsForChat(UUID chatId, UUID excludeUserId) {
+        try {
+            // Get messages from this chat and extract unique sender IDs
+            List<Message> chatMessages = messageRepository.findByChatIdOrderByTimestampDesc(chatId, 100);
+
+            List<UUID> participants = chatMessages.stream()
+                .map(Message::getSenderId)
+                .distinct()
+                .toList();
+
+            // Always include the current user in participants
+            if (!participants.contains(excludeUserId)) {
+                participants = new java.util.ArrayList<>(participants);
+                participants.add(excludeUserId);
+            }
+
+            return participants;
+        } catch (Exception e) {
+            logger.warn("Error getting participants for chat {}: {}", chatId, e.getMessage());
+            return List.of(excludeUserId); // Return at least the current user
+        }
+    }
+
+    private int countUnreadMessagesInChat(UUID chatId, UUID userId) {
+        try {
+            List<Message> unreadMessages = messageRepository.findMessagesByChatIdAndStatus(chatId, "SENT");
+            return (int) unreadMessages.stream()
+                .filter(message -> !message.getSenderId().equals(userId))
+                .count();
+        } catch (Exception e) {
+            logger.warn("Error counting unread messages for chat {} and user {}: {}",
+                       chatId, userId, e.getMessage());
+            return 0;
         }
     }
 

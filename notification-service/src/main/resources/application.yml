@@ -14,6 +14,26 @@ spring:
       properties:
         spring.json.trusted.packages: "com.indchat.shared.event,com.indchat.shared.dto"
 
+# JWT configuration - Required for JwtUtil
+jwt:
+  secret: ${JWT_SECRET:your-super-secret-jwt-key-for-indchat-application-2024}
+
 firebase:
   credentials-file: ${FIREBASE_CREDENTIALS:firebase-credentials.json}
   project-id: ${FIREBASE_PROJECT_ID:indchat-project}
+
+# Logging configuration
+logging:
+  level:
+    com.indchat.notification: DEBUG
+    org.springframework.security: DEBUG
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

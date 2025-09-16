@@ -22,6 +22,7 @@
     <modules>
         <module>api-gateway</module>
         <module>auth-service</module>
+        <module>user-service</module>
         <module>message-service</module>
         <module>group-service</module>
         <module>presence-service</module>

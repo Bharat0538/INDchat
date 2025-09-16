@@ -31,7 +31,17 @@ spring:
           filters:
             - RewritePath=/users/(?<segment>.*), /api/v1/users/${segment}
 
-        # Message service routes - WebSocket only (no REST endpoints)
+        # Message service routes - REST API
+        - id: message-service-v1
+          uri: http://message-service:8083
+          predicates:
+            - Path=/api/v1/messages/**
+        - id: message-service-direct
+          uri: http://message-service:8083
+          predicates:
+            - Path=/messages/**
+          filters:
+            - RewritePath=/messages/(?<segment>.*), /api/v1/messages/${segment}
         - id: message-service-websocket
           uri: ws://message-service:8083
           predicates:

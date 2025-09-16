@@ -1,0 +1,901 @@
+===============================================================================
+                    INDCHAT - COMPLETE REACTJS UI DEVELOPMENT PROMPT
+===============================================================================
+
+PROJECT OVERVIEW
+================================================================================
+Create a production-ready ReactJS frontend for INDChat - a comprehensive instant
+messaging platform with microservices architecture. Build a WhatsApp-like
+experience with modern UI/UX patterns that integrates seamlessly with all
+backend microservices.
+
+TECHNOLOGY STACK REQUIREMENTS
+================================================================================
+Frontend Framework:     ReactJS 18+ with TypeScript
+State Management:       Redux Toolkit + RTK Query for API state management
+UI Framework:          Material-UI (MUI) v5 with custom theming
+Real-time Communication: Socket.IO client for WebSocket connections
+HTTP Client:           Axios with interceptors for API calls
+Routing:               React Router v6 with protected routes
+Form Management:       React Hook Form + Yup validation
+File Upload:           React Dropzone for media uploads
+Notifications:         React Hot Toast for in-app notifications
+PWA:                   Workbox for offline capabilities
+Build Tool:            Vite for fast development and building
+Styling:               Emotion (CSS-in-JS) + MUI styled components
+Testing:               Jest + React Testing Library
+
+COMPLETE API ENDPOINTS DOCUMENTATION
+================================================================================
+
+API Gateway Base URL: http://localhost:8080
+
+1. AUTHENTICATION SERVICE (/auth or /api/v1/auth)
+--------------------------------------------------------------------------------
+
+Send OTP
+- Method: POST
+- Endpoint: /auth/send-otp
+- Headers: Content-Type: application/json
+- Request Body:
+  {
+    "phoneNumber": "+919876543210"
+  }
+- Response:
+  {
+    "message": "OTP sent successfully",
+    "otp": "123456"
+  }
+
+Register User
+- Method: POST
+- Endpoint: /auth/register
+- Headers: Content-Type: application/json
+- Request Body:
+  {
+    "phoneNumber": "+919876543210",
+    "name": "John Doe",
+    "otp": "123456"
+  }
+- Response:
+  {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "user": {
+      "id": "uuid",
+      "phoneNumber": "+919876543210",
+      "name": "John Doe",
+      "avatarUrl": null,
+      "createdAt": "2024-01-01T10:00:00Z"
+    }
+  }
+
+Login User
+- Method: POST
+- Endpoint: /auth/login
+- Headers: Content-Type: application/json
+- Request Body:
+  {
+    "phoneNumber": "+919876543210",
+    "otp": "123456"
+  }
+- Response: Same as register
+
+Get Current User Profile
+- Method: GET
+- Endpoint: /auth/me
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "id": "uuid",
+    "phoneNumber": "+919876543210",
+    "name": "John Doe",
+    "avatarUrl": "url",
+    "status": "online",
+    "lastSeen": "2024-01-01T10:00:00Z"
+  }
+
+2. USER SERVICE (/users or /api/v1/users)
+--------------------------------------------------------------------------------
+
+Get User Profile
+- Method: GET
+- Endpoint: /users/profile
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "id": "uuid",
+    "phoneNumber": "+919876543210",
+    "name": "John Doe",
+    "avatarUrl": "url",
+    "bio": "User bio",
+    "status": "Available",
+    "privacy": {
+      "lastSeen": "EVERYONE",
+      "profilePhoto": "EVERYONE",
+      "about": "EVERYONE"
+    }
+  }
+
+Update User Profile
+- Method: PUT
+- Endpoint: /users/profile
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "name": "Updated Name",
+    "avatarUrl": "https://example.com/avatar.jpg",
+    "bio": "Updated bio",
+    "status": "Busy"
+  }
+- Response: Updated user profile object
+
+Search Users
+- Method: GET
+- Endpoint: /users/search?query={searchTerm}&page=0&size=20
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "users": [
+      {
+        "id": "uuid",
+        "name": "User Name",
+        "phoneNumber": "+919876543210",
+        "avatarUrl": "url",
+        "lastSeen": "2024-01-01T10:00:00Z"
+      }
+    ],
+    "totalElements": 100,
+    "totalPages": 5,
+    "currentPage": 0
+  }
+
+Get User Contacts
+- Method: GET
+- Endpoint: /users/contacts
+- Headers: Authorization: Bearer {token}
+- Response: Array of user contact objects
+
+Add Contact
+- Method: POST
+- Endpoint: /users/contacts
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "userId": "uuid",
+    "name": "Contact Name"
+  }
+
+Block User
+- Method: POST
+- Endpoint: /users/block/{userId}
+- Headers: Authorization: Bearer {token}
+
+Unblock User
+- Method: DELETE
+- Endpoint: /users/block/{userId}
+- Headers: Authorization: Bearer {token}
+
+Get Blocked Users
+- Method: GET
+- Endpoint: /users/blocked
+- Headers: Authorization: Bearer {token}
+
+3. MESSAGE SERVICE (/messages or /api/v1/messages)
+--------------------------------------------------------------------------------
+
+Get Message History
+- Method: GET
+- Endpoint: /messages/chat/{chatId}?limit=20&offset=0
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "messages": [
+      {
+        "messageId": "uuid",
+        "chatId": "uuid",
+        "senderId": "uuid",
+        "content": "Hello!",
+        "messageType": "TEXT",
+        "mediaUrl": null,
+        "status": "DELIVERED",
+        "timestamp": "2024-01-01T10:00:00Z",
+        "editedAt": null,
+        "replyToMessageId": null
+      }
+    ],
+    "hasMore": true,
+    "nextOffset": 20
+  }
+
+Send Message
+- Method: POST
+- Endpoint: /messages/send
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "chatId": "uuid",
+    "content": "Hello!",
+    "messageType": "TEXT",
+    "mediaUrl": null,
+    "replyToMessageId": null
+  }
+- Response: Sent message object
+
+Get User Conversations
+- Method: GET
+- Endpoint: /messages/conversations
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "conversations": [
+      {
+        "chatId": "uuid",
+        "type": "PRIVATE",
+        "participants": ["uuid1", "uuid2"],
+        "lastMessage": {
+          "content": "Last message",
+          "timestamp": "2024-01-01T10:00:00Z",
+          "senderId": "uuid"
+        },
+        "unreadCount": 5
+      }
+    ]
+  }
+
+Mark Messages as Read
+- Method: PUT
+- Endpoint: /messages/mark-read/{chatId}
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body: ["messageId1", "messageId2"]
+
+Delete Message
+- Method: DELETE
+- Endpoint: /messages/{messageId}
+- Headers: Authorization: Bearer {token}
+
+Edit Message
+- Method: PUT
+- Endpoint: /messages/{messageId}
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "content": "Edited message content"
+  }
+
+Forward Message
+- Method: POST
+- Endpoint: /messages/forward
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "messageId": "uuid",
+    "chatIds": ["uuid1", "uuid2"]
+  }
+
+4. GROUP SERVICE (/groups or /api/v1/groups)
+--------------------------------------------------------------------------------
+
+Create Group
+- Method: POST
+- Endpoint: /groups
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "name": "Family Group",
+    "description": "Family chat group",
+    "avatarUrl": "https://example.com/group-avatar.jpg"
+  }
+- Response:
+  {
+    "id": "uuid",
+    "name": "Family Group",
+    "description": "Family chat group",
+    "avatarUrl": "url",
+    "createdBy": "uuid",
+    "createdAt": "2024-01-01T10:00:00Z",
+    "memberCount": 1,
+    "members": [
+      {
+        "userId": "uuid",
+        "role": "ADMIN",
+        "joinedAt": "2024-01-01T10:00:00Z"
+      }
+    ]
+  }
+
+Get User Groups
+- Method: GET
+- Endpoint: /groups/my-groups
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "groups": [
+      {
+        "id": "uuid",
+        "name": "Group Name",
+        "description": "Group description",
+        "avatarUrl": "url",
+        "memberCount": 5,
+        "lastActivity": "2024-01-01T10:00:00Z",
+        "unreadCount": 3,
+        "userRole": "ADMIN"
+      }
+    ]
+  }
+
+Get Group Details
+- Method: GET
+- Endpoint: /groups/{groupId}
+- Headers: Authorization: Bearer {token}
+- Response: Detailed group object with members list
+
+Add Group Member
+- Method: POST
+- Endpoint: /groups/{groupId}/members/{userId}
+- Headers: Authorization: Bearer {token}
+
+Remove Group Member
+- Method: DELETE
+- Endpoint: /groups/{groupId}/members/{userId}
+- Headers: Authorization: Bearer {token}
+
+Update Group
+- Method: PUT
+- Endpoint: /groups/{groupId}
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "name": "Updated Group Name",
+    "description": "Updated description",
+    "avatarUrl": "new-avatar-url"
+  }
+
+Leave Group
+- Method: DELETE
+- Endpoint: /groups/{groupId}/leave
+- Headers: Authorization: Bearer {token}
+
+Promote Member
+- Method: PUT
+- Endpoint: /groups/{groupId}/members/{userId}/promote
+- Headers: Authorization: Bearer {token}
+
+Demote Member
+- Method: PUT
+- Endpoint: /groups/{groupId}/members/{userId}/demote
+- Headers: Authorization: Bearer {token}
+
+5. MEDIA SERVICE (/media or /api/v1/media)
+--------------------------------------------------------------------------------
+
+Upload File
+- Method: POST
+- Endpoint: /media/upload
+- Headers: Authorization: Bearer {token}
+- Request Body: FormData with 'file' field
+- Response:
+  {
+    "fileName": "uuid-filename.jpg",
+    "originalName": "photo.jpg",
+    "url": "https://minio-url/bucket/file",
+    "fileSize": 1024576,
+    "mimeType": "image/jpeg",
+    "uploadedAt": "2024-01-01T10:00:00Z",
+    "thumbnailUrl": "https://minio-url/bucket/thumbnail"
+  }
+
+Download File
+- Method: GET
+- Endpoint: /media/download/{fileName}
+- Headers: Authorization: Bearer {token}
+- Response: File binary data
+
+Get Presigned URL
+- Method: GET
+- Endpoint: /media/presigned-url/{fileName}
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "url": "https://presigned-url",
+    "expiresAt": "2024-01-01T11:00:00Z"
+  }
+
+Delete File
+- Method: DELETE
+- Endpoint: /media/{fileName}
+- Headers: Authorization: Bearer {token}
+
+Upload Avatar
+- Method: POST
+- Endpoint: /media/upload/avatar
+- Headers: Authorization: Bearer {token}
+- Request Body: FormData with 'avatar' field
+- Response: Avatar upload response
+
+6. PRESENCE SERVICE (/presence or /api/v1/presence)
+--------------------------------------------------------------------------------
+
+Send Heartbeat
+- Method: POST
+- Endpoint: /presence/heartbeat
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "status": "ONLINE",
+    "lastSeen": "2024-01-01T10:00:00Z"
+  }
+
+Get User Presence
+- Method: GET
+- Endpoint: /presence/{userId}
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "userId": "uuid",
+    "status": "ONLINE",
+    "lastSeen": "2024-01-01T10:00:00Z",
+    "isTyping": false
+  }
+
+Set User Status
+- Method: PUT
+- Endpoint: /presence/status
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "status": "AWAY"
+  }
+- Available statuses: ONLINE, AWAY, BUSY, INVISIBLE
+
+Get Multiple User Presence
+- Method: POST
+- Endpoint: /presence/bulk
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "userIds": ["uuid1", "uuid2", "uuid3"]
+  }
+- Response:
+  {
+    "presences": [
+      {
+        "userId": "uuid1",
+        "status": "ONLINE",
+        "lastSeen": "2024-01-01T10:00:00Z"
+      }
+    ]
+  }
+
+Set Typing Status
+- Method: POST
+- Endpoint: /presence/typing
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "chatId": "uuid",
+    "isTyping": true
+  }
+
+7. NOTIFICATION SERVICE (/notifications)
+--------------------------------------------------------------------------------
+
+Get Notifications
+- Method: GET
+- Endpoint: /notifications?page=0&size=20
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "notifications": [
+      {
+        "id": "uuid",
+        "type": "NEW_MESSAGE",
+        "title": "New message from John",
+        "content": "Hello there!",
+        "isRead": false,
+        "createdAt": "2024-01-01T10:00:00Z",
+        "data": {
+          "chatId": "uuid",
+          "senderId": "uuid"
+        }
+      }
+    ],
+    "unreadCount": 5,
+    "totalElements": 50
+  }
+
+Mark Notification as Read
+- Method: PUT
+- Endpoint: /notifications/{notificationId}/read
+- Headers: Authorization: Bearer {token}
+
+Mark All Notifications as Read
+- Method: PUT
+- Endpoint: /notifications/read-all
+- Headers: Authorization: Bearer {token}
+
+Get Notification Settings
+- Method: GET
+- Endpoint: /notifications/settings
+- Headers: Authorization: Bearer {token}
+- Response:
+  {
+    "pushNotifications": true,
+    "emailNotifications": false,
+    "messageNotifications": true,
+    "groupNotifications": true,
+    "muteUntil": null
+  }
+
+Update Notification Settings
+- Method: PUT
+- Endpoint: /notifications/settings
+- Headers: Authorization: Bearer {token}, Content-Type: application/json
+- Request Body:
+  {
+    "pushNotifications": true,
+    "emailNotifications": false,
+    "messageNotifications": true,
+    "groupNotifications": true
+  }
+
+8. WEBSOCKET CONNECTION
+--------------------------------------------------------------------------------
+- Endpoint: ws://localhost:8080/ws-chat
+- Protocol: Socket.IO with SockJS fallback
+- Authentication: Send JWT token on connection
+
+WebSocket Events to Handle:
+- connect: Establish connection
+- disconnect: Handle disconnection
+- message_received: New message received
+- message_status_updated: Message delivery status changed
+- user_typing: User started/stopped typing
+- user_presence_changed: User online status changed
+- group_member_added: New member added to group
+- group_member_removed: Member removed from group
+- notification_received: New notification received
+
+WebSocket Events to Emit:
+- join_chat: Join a specific chat room
+- leave_chat: Leave a chat room
+- send_message: Send a new message
+- typing_start: Start typing indicator
+- typing_stop: Stop typing indicator
+- mark_read: Mark messages as read
+
+UI/UX REQUIREMENTS
+================================================================================
+
+CORE FEATURES TO IMPLEMENT
+
+1. Authentication Flow
+--------------------------------------------------------------------------------
+- Phone number input with international country code selector
+- OTP verification screen with auto-detection and resend functionality
+- User registration with profile setup (name, avatar)
+- Persistent login with secure JWT token management
+- Biometric authentication support (fingerprint/face ID)
+- Remember device option
+
+2. Chat Interface
+--------------------------------------------------------------------------------
+- WhatsApp-like chat list with last message preview and timestamps
+- Real-time messaging with smooth animations
+- Message status indicators (sent ✓, delivered ✓✓, read ✓✓ blue)
+- Support for multiple message types:
+  * Text messages with emoji support
+  * Images with preview and full-screen view
+  * Videos with thumbnail and play controls
+  * Documents with download functionality
+  * Voice messages with waveform visualization
+  * Location sharing with map preview
+- Voice message recording with real-time waveform
+- Message search functionality across all chats
+- Message forwarding to multiple chats
+- Message deletion (delete for me/delete for everyone)
+- Message editing with edit history
+- Reply to messages with context preview
+- Message reactions with emoji picker
+- Dark/Light theme toggle
+
+3. Group Management
+--------------------------------------------------------------------------------
+- Create groups with name, description, and avatar
+- Add/remove members with admin controls
+- Group info page with member list and roles
+- Group invite links with expiration
+- Group settings (description, avatar, permissions)
+- Admin controls (promote/demote members, group settings)
+- Group notifications management
+- Exit group functionality
+- Group member search
+
+4. User Management
+--------------------------------------------------------------------------------
+- User profile management with avatar upload and cropping
+- Contact list and management
+- User search with filters (name, phone number)
+- Block/unblock users functionality
+- Privacy settings:
+  * Last seen visibility (Everyone/Contacts/Nobody)
+  * Profile photo visibility
+  * About visibility
+  * Read receipts toggle
+- Status messages with custom text
+- Do not disturb mode
+
+5. Media Handling
+--------------------------------------------------------------------------------
+- Drag-and-drop file uploads with progress indicators
+- Image/video preview before sending
+- Automatic image compression with quality options
+- Document sharing with file type icons and size display
+- Media gallery view for chat media
+- Download and save media functionality
+- Media auto-download settings (Wi-Fi only, never, always)
+- Image editing tools (crop, rotate, filters)
+
+6. Real-time Features
+--------------------------------------------------------------------------------
+- Online/offline status indicators with colored dots
+- Last seen timestamps with privacy respect
+- Typing indicators with user names
+- Message delivery status in real-time
+- Push notifications with message preview
+- Sound notifications with custom tones
+- Vibration patterns for different notification types
+
+ADVANCED FEATURES
+
+1. Responsive Design
+--------------------------------------------------------------------------------
+- Mobile-first responsive design
+- Tablet layout with sidebar and main content
+- Desktop layout with three-panel design (contacts, chat list, active chat)
+- Touch-friendly interactions with proper gesture support
+- Adaptive UI based on screen size and orientation
+- High DPI display support
+
+2. Performance Optimizations
+--------------------------------------------------------------------------------
+- Virtual scrolling for long message lists and contact lists
+- Lazy loading of media content and chat history
+- Message pagination with smooth loading
+- Offline message queuing with sync on reconnection
+- Efficient state management with normalized data structures
+- Code splitting and lazy loading of routes
+- Service worker for caching and offline functionality
+- Image optimization and progressive loading
+
+3. Accessibility
+--------------------------------------------------------------------------------
+- Screen reader support with proper ARIA labels
+- Keyboard navigation for all interactive elements
+- High contrast mode support
+- Font size adjustment options
+- Voice-over support for media content
+- Focus management for modals and overlays
+- Color blind friendly design choices
+
+4. Progressive Web App (PWA)
+--------------------------------------------------------------------------------
+- Service worker for offline support and caching
+- App-like experience on mobile devices
+- Background sync for messages and notifications
+- Push notification support
+- Install prompt for adding to home screen
+- Offline indicator and queue management
+- Auto-update functionality with user notification
+
+5. Security Features
+--------------------------------------------------------------------------------
+- Secure token storage using encryption
+- Auto-logout on security breach detection
+- Session management with device tracking
+- Two-factor authentication support
+- Message encryption indicators
+- Secure file upload with virus scanning
+- Rate limiting on client side
+- CSRF protection for all API calls
+
+PROJECT STRUCTURE
+================================================================================
+
+src/
+├── components/
+│   ├── common/
+│   │   ├── Button/
+│   │   ├── Input/
+│   │   ├── Modal/
+│   │   ├── Loading/
+│   │   └── ErrorBoundary/
+│   ├── auth/
+│   │   ├── PhoneInput/
+│   │   ├── OTPVerification/
+│   │   └── ProfileSetup/
+│   ├── chat/
+│   │   ├── ChatList/
+│   │   ├── ChatWindow/
+│   │   ├── MessageBubble/
+│   │   ├── MessageInput/
+│   │   ├── MediaViewer/
+│   │   └── VoiceRecorder/
+│   ├── groups/
+│   │   ├── GroupList/
+│   │   ├── GroupInfo/
+│   │   ├── CreateGroup/
+│   │   └── MemberList/
+│   ├── profile/
+│   │   ├── ProfileView/
+│   │   ├── ProfileEdit/
+│   │   ├── AvatarUpload/
+│   │   └── PrivacySettings/
+│   └── notifications/
+│       ├── NotificationList/
+│       ├── NotificationItem/
+│       └── NotificationSettings/
+├── pages/
+│   ├── LoginPage.tsx
+│   ├── ChatPage.tsx
+│   ├── ProfilePage.tsx
+│   ├── SettingsPage.tsx
+│   ├── GroupsPage.tsx
+│   └── NotificationsPage.tsx
+├── hooks/
+│   ├── useAuth.ts
+│   ├── useSocket.ts
+│   ├── useChat.ts
+│   ├── usePresence.ts
+│   ├── useNotifications.ts
+│   ├── useMediaUpload.ts
+│   └── useLocalStorage.ts
+├── services/
+│   ├── api.ts
+│   ├── socket.ts
+│   ├── storage.ts
+│   ├── auth.ts
+│   ├── encryption.ts
+│   └── notifications.ts
+├── store/
+│   ├── slices/
+│   │   ├── authSlice.ts
+│   │   ├── chatSlice.ts
+│   │   ├── userSlice.ts
+│   │   ├── groupSlice.ts
+│   │   ├── presenceSlice.ts
+│   │   └── notificationSlice.ts
+│   ├── api/
+│   │   ├── authApi.ts
+│   │   ├── userApi.ts
+│   │   ├── messageApi.ts
+│   │   ├── groupApi.ts
+│   │   ├── mediaApi.ts
+│   │   └── presenceApi.ts
+│   └── index.ts
+├── utils/
+│   ├── constants.ts
+│   ├── helpers.ts
+│   ├── validation.ts
+│   ├── formatters.ts
+│   ├── encryption.ts
+│   └── permissions.ts
+├── types/
+│   ├── auth.ts
+│   ├── user.ts
+│   ├── message.ts
+│   ├── group.ts
+│   ├── media.ts
+│   └── api.ts
+├── styles/
+│   ├── theme.ts
+│   ├── global.css
+│   ├── variables.css
+│   └── animations.css
+├── assets/
+│   ├── icons/
+│   ├── images/
+│   └── sounds/
+└── workers/
+    ├── serviceWorker.ts
+    └── encryption.worker.ts
+
+TECHNICAL IMPLEMENTATION REQUIREMENTS
+================================================================================
+
+1. State Management
+- Use Redux Toolkit with proper slice organization
+- Implement RTK Query for efficient data fetching and caching
+- Normalize state structure for optimal performance
+- Use selectors for derived state and memoization
+
+2. API Integration
+- Implement Axios interceptors for request/response handling
+- Handle authentication token refresh automatically
+- Implement proper error handling with user-friendly messages
+- Use request cancellation for component unmounting
+
+3. WebSocket Management
+- Robust socket connection with automatic reconnection
+- Handle connection states (connecting, connected, disconnected)
+- Implement message queuing for offline scenarios
+- Handle socket events with proper error boundaries
+
+4. Security Implementation
+- Secure JWT token storage using encryption
+- Implement CSRF protection for all API requests
+- Validate all user inputs on client side
+- Sanitize displayed content to prevent XSS attacks
+
+5. Performance Optimization
+- Implement code splitting for optimal bundle size
+- Use React.memo and useMemo for expensive computations
+- Implement proper loading states and skeleton screens
+- Use intersection observer for infinite scrolling
+
+6. Testing Strategy
+- Unit tests for all utility functions and hooks
+- Component testing with React Testing Library
+- Integration tests for critical user flows
+- E2E tests for complete application workflows
+
+7. Error Handling
+- Comprehensive error boundaries for graceful failures
+- User-friendly error messages with actionable advice
+- Logging system for debugging and monitoring
+- Fallback UI for critical errors
+
+DEPLOYMENT AND BUILD REQUIREMENTS
+================================================================================
+
+1. Build Configuration
+- Use Vite for fast development and optimized production builds
+- Configure environment variables for different stages
+- Implement proper source maps for debugging
+- Optimize bundle size with tree shaking and code splitting
+
+2. PWA Configuration
+- Configure service worker for caching strategies
+- Implement background sync for offline functionality
+- Set up push notification service worker
+- Configure app manifest for installability
+
+3. Performance Monitoring
+- Implement web vitals monitoring
+- Set up error tracking and logging
+- Monitor bundle size and loading performance
+- Track user engagement and feature usage
+
+ADDITIONAL CONSIDERATIONS
+================================================================================
+
+1. Internationalization (i18n)
+- Support multiple languages with react-i18next
+- Implement RTL (right-to-left) language support
+- Format dates, times, and numbers based on locale
+- Handle pluralization rules for different languages
+
+2. Browser Compatibility
+- Support modern browsers (Chrome 90+, Firefox 88+, Safari 14+)
+- Implement polyfills for required features
+- Test on different browsers and devices
+- Handle feature detection for progressive enhancement
+
+3. Data Privacy
+- Implement GDPR compliance features
+- Provide data export/delete functionality
+- Handle user consent for data collection
+- Implement privacy-first design principles
+
+4. Monitoring and Analytics
+- Implement user behavior analytics
+- Monitor application performance metrics
+- Track error rates and user feedback
+- Set up alerts for critical issues
+
+CREATE A MODERN, SCALABLE, AND USER-FRIENDLY CHAT APPLICATION THAT RIVALS
+COMMERCIAL MESSAGING PLATFORMS WHILE MAINTAINING CLEAN CODE ARCHITECTURE,
+EXCELLENT USER EXPERIENCE, AND ROBUST SECURITY MEASURES.
+
+================================================================================
+                                END OF PROMPT
+================================================================================
